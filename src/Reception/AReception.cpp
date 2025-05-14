@@ -1,0 +1,62 @@
+/*
+** EPITECH PROJECT, 2025
+** plazza
+** File description:
+** AReception.cpp
+*/
+
+#include "AReception.hpp"
+
+namespace Reception {
+    AReception::AReception(int m, int n, int t) :
+    _multiplier(m),
+    _number(n),
+    _time(t),
+    _kitchen_queue()
+    {}
+
+    void AReception::takeCommand(std::string command) {
+        std::stringstream ss(command);
+        std::string token;
+
+        while (std::getline(ss, token, ';')) {
+            std::stringstream line(token);
+            std::string typeStr, sizeStr, quantityStr;
+            line >> typeStr >> sizeStr >> quantityStr;
+            if (typeStr.empty() || sizeStr.empty() || quantityStr.empty() || quantityStr[0] != 'x') {
+                throw std::invalid_argument("Invalid command format: " + token);
+            }
+            int quantity = std::stoi(quantityStr.substr(1));
+            pizza_t pizza;
+            pizza.type = parseType(typeStr);
+            pizza.size = parseSize(sizeStr);
+            pizza.quantity = quantity;
+            _kitchen_queue.push(pizza);
+        }
+    }
+
+    pizza_t &AReception::getLastCommand() {
+        return (_kitchen_queue.back());
+    }
+
+    PizzaSize AReception::parseSize(const std::string &str) {
+        std::string s = str;
+        std::transform(s.begin(), s.end(), s.begin(), ::toupper);
+        if (s == "S") return S;
+        if (s == "M") return M;
+        if (s == "L") return L;
+        if (s == "XL") return XL;
+        if (s == "XXL") return XXL;
+        throw std::invalid_argument("Invalid pizza size: " + str);
+    }
+
+    PizzaType AReception::parseType(const std::string &str) {
+        std::string s = str;
+        std::transform(s.begin(), s.end(), s.begin(), ::tolower);
+        if (s == "regina") return Regina;
+        if (s == "margarita") return Margarita;
+        if (s == "americana") return Americana;
+        if (s == "fantasia") return Fantasia;
+        throw std::invalid_argument("Invalid pizza type: " + str);
+    }
+}
