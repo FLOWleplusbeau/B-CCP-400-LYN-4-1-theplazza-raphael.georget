@@ -9,5 +9,14 @@ set(INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 include_directories(${INCLUDE_DIR})
 
+ADD_LIBRARY(plazza_reception
+    ${SRC_DIR}/Reception/Reception.cpp
+)
+
 add_executable(plazza ${SRC_DIR}/main.cpp
+)
+
+TARGET_LINK_LIBRARIES(plazza
+    PRIVATE
+        plazza_reception
 )

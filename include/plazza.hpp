@@ -7,6 +7,6 @@
 
 #ifndef PLAZZA_HPP
     #define PLAZZA_HPP
-#include <iostream>
+
 
 #endif //PLAZZA_HPP
