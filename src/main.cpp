@@ -6,6 +6,7 @@
 */
 
 #include <iostream>
+#include "Reception/Shell/Shell.hpp"
 
 void printUsage(const char* programName)
 {
@@ -27,5 +28,7 @@ int main(int ac, char **av)
         printUsage(av[0]);
         return (84);
     }
+    Reception::Shell shell(std::stoi(av[1]), std::stoi(av[2]), std::stoi(av[3]));
+    shell.run();
     return (0);
 }

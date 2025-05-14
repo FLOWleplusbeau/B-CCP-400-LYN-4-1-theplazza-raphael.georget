@@ -11,7 +11,13 @@
 
 namespace Reception {
     class Shell : public AReception {
-
+        public:
+            Shell(int m, int n, int t);
+            ~Shell() override;
+            void run();
+        private:
+            bool isPizzaCommand(std::string command);
+            void showCommand() const;
     };
 }
 
