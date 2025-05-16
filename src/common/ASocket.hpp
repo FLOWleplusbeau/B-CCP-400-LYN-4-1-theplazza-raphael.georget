@@ -42,20 +42,20 @@ class ASocket : public ISocket {
             return createSocketFromFd(clientFd);
         }
         
-        size_t send(const std::vector<uint8_t>& data) override {
+        ssize_t send(const std::vector<uint8_t>& data) override {
             if (data.empty())
                 return 0;
             
             ssize_t sent = ::send(_fd, data.data(), data.size(), 0);
-            return sent < 0 ? 0 : static_cast<size_t>(sent);
+            return sent < 0 ? 0 : sent;
         }
         
-        size_t recv(std::vector<uint8_t>& buffer) override {
+        ssize_t recv(std::vector<uint8_t>& buffer) override {
             if (buffer.empty())
                 return 0;
                 
             ssize_t received = ::recv(_fd, buffer.data(), buffer.size(), 0);
-            return received < 0 ? 0 : static_cast<size_t>(received);
+            return received < 0 ? 0 : received;
         }
         
         bool close() override {

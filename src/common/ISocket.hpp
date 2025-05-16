@@ -11,6 +11,7 @@
 #include <memory>
 #include <vector>
 #include <cstdint>
+#include <sys/socket.h>
 
 class ISocketAddress;
 
@@ -21,8 +22,8 @@ class ISocket {
         virtual bool bind(const ISocketAddress& addr) = 0;
         virtual bool listen(int backlog) = 0;
         virtual std::unique_ptr<ISocket> accept() = 0;
-        virtual size_t send(const std::vector<uint8_t>& data) = 0;
-        virtual size_t recv(std::vector<uint8_t>& buffer) = 0;
+        virtual ssize_t send(const std::vector<uint8_t>& data) = 0;
+        virtual ssize_t recv(std::vector<uint8_t>& buffer) = 0;
         virtual bool close() = 0;
         virtual int getFd() const = 0;
 };
