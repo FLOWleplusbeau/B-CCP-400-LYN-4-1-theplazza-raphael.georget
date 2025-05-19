@@ -9,6 +9,7 @@
 #include "../../src/common/UnixAddress.hpp"
 #include "connection.hpp"
 #include <iostream>
+#include <thread>
 #include <unistd.h>
 
 int main() {
@@ -23,8 +24,11 @@ int main() {
     std::cout << "Client connected to " << address.toString() << std::endl;
 
     // Send a message to the server
-    std::string message = "Hello, server!";
-    std::vector<uint8_t> data(message.begin(), message.end());
-    clientSocket.send(data);
+    // std::string message = "Hello, server!";
+    // std::vector<uint8_t> data(message.begin(), message.end());
+    // clientSocket.send(data);
+
+    // Sleep for 2 seconds
+    std::this_thread::sleep_for(std::chrono::seconds(2));
     return 0;
 }

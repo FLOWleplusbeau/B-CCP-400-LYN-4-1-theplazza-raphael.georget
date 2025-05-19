@@ -5,10 +5,10 @@
 ** connection
 */
 
-#ifndef CONNECTION_HPP_
-#define CONNECTION_HPP_
+#ifndef CONNECTION_T_HPP_
+#define CONNECTION_T_HPP_
 
 #define PATH_ADDRESS "/tmp/test_connection"
 
 
-#endif /* !CONNECTION_HPP_ */
+#endif /* !CONNECTION_T_HPP_ */

@@ -17,14 +17,14 @@ public:
         : _socket(std::move(socket)) {}
     
     virtual ~Connection() = default;
+
+    virtual void onRead() = 0;
+    virtual void onWrite() = 0;
+    virtual void onClose() = 0;
     
     ISocket& getSocket() const {
         return *_socket;
     }
-    
-    virtual void onRead() = 0;
-    virtual void onWrite() = 0;
-    virtual void onClose() = 0;
     
     bool isAlive() const {
         return _alive;

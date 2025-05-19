@@ -7,18 +7,19 @@
 
 #include "../../src/common/UnixSocket.hpp"
 #include "../../src/common/UnixAddress.hpp"
-#include "../../src/common/Poller.hpp"
+#include "../../src/common/ConnectionHandler.hpp"
+#include "../../src/common/MainConnection.hpp"
 #include "connection.hpp"
 #include <iostream>
 #include <memory>
 #include <unistd.h>
-#include <vector>
 
 int main() {
     unlink(PATH_ADDRESS);
     UnixAddress address(PATH_ADDRESS);
     UnixSocket serverSocket;
-    Poller poller;
+    ConnectionHandler handler;
+
     std::unique_ptr<ISocket> clientSocket = nullptr;
     
     if (!serverSocket.bind(address)) {
@@ -30,50 +31,21 @@ int main() {
         perror("Failed to listen on socket");
         return 1;
     }
+
+    // Create a unique_ptr to a socket that wraps serverSocket
+    std::unique_ptr<ISocket> socketPtr = std::make_unique<UnixSocket>(std::move(serverSocket));
+    handler.addConnection(std::make_unique<MainConnection>(std::move(socketPtr), handler));
+
+    // However, this would invalidate serverSocket for later use!
     
     std::cout << "Server is listening on " << address.toString() << std::endl;
 
-    if (!poller.registerFd(serverSocket.getFd())) {
-        perror("Failed to register socket with poller");
-        return 1;
-    }
     
     time_t startTime = time(NULL);
     int timeout = 10;
     while (time(NULL) - startTime < timeout) {
-        int pollResult = poller.poll(1000); // 1 second timeout
-        if (pollResult < 0) {
-            perror("Poll error");
-            break;
-        }
-        if (pollResult == 0) {
-            continue;
-        }
-        std::vector<int> readyFds = poller.getReadyReadFds();
-        for (int fd : readyFds) {
-            if (fd == serverSocket.getFd()) {
-                clientSocket = serverSocket.accept();
-                if (!clientSocket) {
-                    perror("Failed to accept connection");
-                    continue;
-                }
-                poller.registerFd(clientSocket->getFd());
-                std::cout << "Client connected" << std::endl;
-            } else {
-                if (clientSocket && clientSocket->getFd() == fd) {
-                    std::cout << "Client is ready to read" << std::endl;
-                }
-                std::vector<uint8_t> buffer(1024);
-                ssize_t bytesRead = clientSocket->recv(buffer);
-                if (bytesRead <= 0) {
-                    std::cout << "Client disconnected" << std::endl;
-                    poller.unregisterFd(clientSocket->getFd());
-                    clientSocket->close();
-                    continue;
-                }
-                std::cout << "Received data: " << std::string(buffer.begin(), buffer.begin() + bytesRead) << std::endl;
-            }
-        }
+        handler.poll(0);
+        handler.handleRead();
     }
     
     std::cout << "Server timeout after " << timeout << " seconds" << std::endl;
