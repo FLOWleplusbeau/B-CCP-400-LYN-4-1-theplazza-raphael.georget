@@ -22,10 +22,10 @@ class UnixSocket : public ASocket {
             if (_fd >= 0)
                 close();
         }
-    // protected:
-    //     std::unique_ptr<ISocket> createSocketFromFd(int fd) override {
-    //         return std::make_unique<UnixSocket>(fd);
-    //     }
+    protected:
+        std::unique_ptr<ISocket> createSocketFromFd(int fd) override {
+            return std::make_unique<UnixSocket>(fd);
+        }
 };
 
 #endif /* !UNIXSOCKET_HPP_ */
