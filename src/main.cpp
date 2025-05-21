@@ -22,7 +22,7 @@ static int toInt(const std::string &str) {
         if (idx != str.length()) {
             throw std::invalid_argument("Contains non-digit characters");
         }
-        return num;
+        return (num);
     } catch (const std::exception &e) {
         throw std::invalid_argument("Invalid integer: " + str);
     }
