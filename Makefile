@@ -6,11 +6,17 @@
 ##
 
 NAME		:=	plazza
+BONUS_NAME	:=	plazza_gui
 BUILD_DIR	:=	build
+
+bonus:
+	@cmake -S . -B $(BUILD_DIR)
+	@cmake --build $(BUILD_DIR) --target $(BONUS_NAME)
+	@mv $(BUILD_DIR)/$(BONUS_NAME) .
 
 all:
 	@cmake -S . -B $(BUILD_DIR)
-	@cmake --build $(BUILD_DIR)
+	@cmake --build $(BUILD_DIR) --target $(NAME)
 	@mv $(BUILD_DIR)/$(NAME) .
 
 clean:
@@ -19,7 +25,8 @@ clean:
 fclean:
 	@rm -rf $(BUILD_DIR)
 	@rm -rf $(NAME)
+	@rm -rf $(BONUS_NAME)
 
 re: fclean all
 
-.PHONY: all clean fclean re
+.PHONY: all clean fclean re bonus
