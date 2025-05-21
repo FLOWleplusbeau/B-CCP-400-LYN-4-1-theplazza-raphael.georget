@@ -1,3 +1,10 @@
+##
+## EPITECH PROJECT, 2025
+## Plazza
+## File description:
+## Makefile
+##
+
 NAME		:=	plazza
 BUILD_DIR	:=	build
 
