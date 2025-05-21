@@ -9,8 +9,7 @@
 
 int main()
 {
-    Kitchen kitchen(1, 1, 1000, 0);
+    Kitchen kitchen(1, 1, 2000, 0);
     kitchen.run();
-
     return 0;
 }
