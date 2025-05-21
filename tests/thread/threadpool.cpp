@@ -8,8 +8,8 @@
 #include "../../src/Kitchens/IngredientStock.hpp"
 #include <iostream>
 
-#define nb_tasks 20
-#define nb_threads 4
+#define nb_tasks 2
+#define nb_threads 2
 int main() {
     ThreadPool pool(nb_threads);
     IngredientStock stock;
@@ -18,11 +18,12 @@ int main() {
         pool.submit([i, &stock]() {
             std::cout << "Task " << i << " is running" << std::endl;
             while(!stock.takeIngredients({{DOUGH, 1}, {TOMATO, 1}, {GRUYERE, 1}})) {}
-            std::this_thread::sleep_for(std::chrono::seconds(1));
+            std::this_thread::sleep_for(std::chrono::seconds(3));
         });
     }
     while (true) {
         std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+        std::cout << "Nb tasks in progress: " << pool.getBusyCount() << std::endl;
         stock.restock();
     }
     return 0;
