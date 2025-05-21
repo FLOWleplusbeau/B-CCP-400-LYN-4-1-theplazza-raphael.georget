@@ -32,11 +32,8 @@ int main() {
         return 1;
     }
 
-    // Create a unique_ptr to a socket that wraps serverSocket
     std::unique_ptr<ISocket> socketPtr = std::make_unique<UnixSocket>(std::move(serverSocket));
     handler.addConnection(std::make_unique<MainConnection>(std::move(socketPtr), handler));
-
-    // However, this would invalidate serverSocket for later use!
     
     std::cout << "Server is listening on " << address.toString() << std::endl;
 
