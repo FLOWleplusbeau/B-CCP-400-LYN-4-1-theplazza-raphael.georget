@@ -37,24 +37,17 @@ static void printUsage(const char* programName)
         << "MULTIPLIER : Multiplier for the cooking time of the pizzas\n"
         << "NUMBER : The number of cooks per kitchen\n"
         << "TIME : The time in milliseconds, used by the kitchen stock to replace ingredient\n"
-        << "Options:\n"
-        << "\t[-g | --gui] graphics version\n"
     << std::endl;
 }
 
 int main(int argc, char **argv)
 {
-    bool gui = false;
     std::vector<std::string> args;
     int m, n, t;
 
     for (int i = 1; i < argc; ++i) {
         std::string arg(argv[i]);
-        if (arg == "-g" || arg == "--gui") {
-            gui = true;
-        } else {
-            args.push_back(arg);
-        }
+        args.push_back(arg);
     }
     if (args.size() != 3) {
         printUsage(argv[0]);
@@ -68,12 +61,7 @@ int main(int argc, char **argv)
         std::cerr << "Error: " << e.what() << "\n";
         return (84);
     }
-    if (gui) {
-        std::cout << "GUI not implemented yet" << std::endl;
-        return (0);
-    } else {
-        Reception::Shell shell(m, n, t);
-        shell.run();
-    }
+    Reception::Shell shell(m, n, t);
+    shell.run();
     return (0);
 }
