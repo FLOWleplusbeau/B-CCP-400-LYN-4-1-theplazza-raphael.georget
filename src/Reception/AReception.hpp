@@ -27,9 +27,9 @@ namespace Reception {
         PizzaSize parseSize(const std::string& str) final;
         PizzaType parseType(const std::string& str) final;
     protected:
-        int     _multiplier;
-        int     _number;
-        int     _time;
+        int                     _multiplier;
+        int                     _number;
+        int                     _time;
         std::queue<pizza_t>     _kitchen_queue;
     };
 }
