@@ -44,11 +44,14 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(CRITERION REQUIRED criterion)
 include_directories(${CRITERION_INCLUDE_DIRS})
 
-add_executable(test_reception ${TEST_DIR}/Test_reception.cpp
+add_executable(unit_tests
+        ${TEST_DIR}/Test_reception.cpp
+        ${TEST_DIR}/Test_pizza.cpp
         ${SRC_DIR}/Reception/AReception.cpp
 )
-target_link_libraries(test_reception ${CRITERION_LIBRARIES})
-target_compile_options(test_reception PRIVATE --coverage)
-target_link_options(test_reception PRIVATE --coverage)
 
-add_test(NAME Reception_Tests COMMAND test_reception)
+target_link_libraries(unit_tests ${CRITERION_LIBRARIES})
+target_compile_options(unit_tests PRIVATE --coverage)
+target_link_options(unit_tests PRIVATE --coverage)
+
+add_test(NAME unit_tests COMMAND unit_tests)

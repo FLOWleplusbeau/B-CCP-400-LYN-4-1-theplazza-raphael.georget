@@ -26,8 +26,8 @@ clean_coverage:
 
 tests_run: clean_coverage
 	@cmake -S . -B $(BUILD_DIR)
-	@cmake --build $(BUILD_DIR) --target test_reception
-	@cd $(BUILD_DIR) && ./test_reception --verbose
+	@cmake --build $(BUILD_DIR) --target unit_tests
+	@cd $(BUILD_DIR) && ./unit_tests --verbose
 	gcovr --exclude-throw-branches --exclude-unreachable-branches \
 	-e tests/ -b
 
