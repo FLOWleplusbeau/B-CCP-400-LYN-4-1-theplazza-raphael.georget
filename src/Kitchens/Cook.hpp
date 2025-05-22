@@ -12,9 +12,10 @@
 #include <atomic>
 #include <functional>
 
-class WorkerThread {
+// Cook aka WorkerThread
+class Cook {
     public:
-        WorkerThread(size_t id) : _id(id), _isBusy(false), _isRunning(true) {}
+        Cook(size_t id) : _id(id), _isBusy(false), _isRunning(true) {}
 
         void start(std::function<std::function<void()>()> getTask) {
             _thread = std::thread([this, getTask]() {
