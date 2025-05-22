@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED True)
 
 set(SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src)
 set(INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include)
+set(TEST_DIR ${CMAKE_CURRENT_SOURCE_DIR}/tests)
 
 include_directories(${INCLUDE_DIR})
 
@@ -32,3 +33,22 @@ target_link_libraries(plazza_gui
         sfml-window
         sfml-system
 )
+
+# ============================
+# Tests Configuration
+# ============================
+include(CTest)
+enable_testing()
+
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(CRITERION REQUIRED criterion)
+include_directories(${CRITERION_INCLUDE_DIRS})
+
+add_executable(test_reception ${TEST_DIR}/Test_reception.cpp
+        ${SRC_DIR}/Reception/AReception.cpp
+)
+target_link_libraries(test_reception ${CRITERION_LIBRARIES})
+target_compile_options(test_reception PRIVATE --coverage)
+target_link_options(test_reception PRIVATE --coverage)
+
+add_test(NAME Reception_Tests COMMAND test_reception)
