@@ -9,7 +9,7 @@
     #define IRECEPTION_HPP
 #include <string>
 #include <memory>
-#include "plazza.hpp"
+#include "../common/Pizza.hpp"
 
 namespace Reception {
     class IReception {
