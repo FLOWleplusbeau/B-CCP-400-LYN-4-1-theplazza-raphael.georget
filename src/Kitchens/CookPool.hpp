@@ -27,6 +27,7 @@ class CookPool {
         }
 
         ~CookPool() {
+            _pizzaQueue.shutdown();
             for (auto& cook : _cooks) {
                 cook->stop();
             }

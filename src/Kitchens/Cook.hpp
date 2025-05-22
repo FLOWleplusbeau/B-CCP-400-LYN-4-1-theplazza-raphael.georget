@@ -25,6 +25,8 @@ class Cook {
                         _isBusy = true;
                         task();
                         _isBusy = false;
+                    } else {
+                        _isRunning = false;
                     }
                 }
             });

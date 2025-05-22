@@ -19,12 +19,12 @@
 
 class PizzaQueue {
     public:
-        PizzaQueue(size_t maxSize) : _maxSize(maxSize) {}
+        PizzaQueue(size_t maxSize) : _maxSize(maxSize), _shutdown(false) {}
         ~PizzaQueue() = default;
 
         bool push(PizzaType pizza) {
             std::unique_lock<std::mutex> lock(_mutex);
-            if (_queue.size() >= _maxSize)
+            if (_queue.size() >= _maxSize || _shutdown)
                 return false;
             _queue.push(pizza);
             _cv.notify_one();
@@ -33,10 +33,21 @@ class PizzaQueue {
 
         std::function<void()> pop() {
             std::unique_lock<std::mutex> lock(_mutex);
-            _cv.wait(lock, [this] { return !_queue.empty(); });
+            _cv.wait(lock, [this] { return !_queue.empty() || _shutdown; });
+            
+            // Exit with empty function if shutting down
+            if (_shutdown || _queue.empty())
+                return nullptr;
+                
             PizzaType value = _queue.front();
             _queue.pop();
             return []() -> void { std::this_thread::sleep_for(std::chrono::milliseconds(1000)); };
+        }
+
+        void shutdown() {
+            std::unique_lock<std::mutex> lock(_mutex);
+            _shutdown = true;
+            _cv.notify_all();
         }
 
         size_t getSize() {
@@ -53,5 +64,6 @@ class PizzaQueue {
         std::queue<PizzaType> _queue;
         std::mutex _mutex;
         std::condition_variable _cv;
+        bool _shutdown;
 };
 #endif /* !PIZZAQUEUE_HPP_ */
