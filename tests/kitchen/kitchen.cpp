@@ -11,5 +11,6 @@ int main()
 {
     Kitchen kitchen(1, 1, 2000, 0);
     kitchen.run();
+    std::cout << "Kitchen is dead..." << std::endl;
     return 0;
 }
