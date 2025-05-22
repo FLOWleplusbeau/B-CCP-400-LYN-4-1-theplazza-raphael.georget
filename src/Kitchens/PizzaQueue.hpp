@@ -8,7 +8,8 @@
 #ifndef PIZZAQUEUE_HPP_
     #define PIZZAQUEUE_HPP_
 
-#include "plazza.hpp"
+#include "../common/plazza.hpp"
+#include <cstddef>
 #include <functional>
 #include <queue>
 #include <mutex>
@@ -36,6 +37,16 @@ class PizzaQueue {
             PizzaType value = _queue.front();
             _queue.pop();
             return []() -> void { std::this_thread::sleep_for(std::chrono::milliseconds(1000)); };
+        }
+
+        size_t getSize() {
+            std::unique_lock<std::mutex> lock(_mutex);
+            return _queue.size();
+        }
+
+        bool atMaxSize() {
+            std::unique_lock<std::mutex> lock(_mutex);
+            return _queue.size() >= _maxSize;
         }
     private:
         size_t _maxSize;

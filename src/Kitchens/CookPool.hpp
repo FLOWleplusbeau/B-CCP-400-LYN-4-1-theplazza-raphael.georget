@@ -12,7 +12,6 @@
 #include <memory>
 #include "PizzaQueue.hpp"
 #include "Cook.hpp"
-#include "plazza.hpp"
 
 // CookPool aka ThreadPool
 class CookPool {

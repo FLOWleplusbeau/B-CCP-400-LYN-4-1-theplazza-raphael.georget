@@ -14,8 +14,8 @@
 
 class Poller {
 public:
-    Poller() = default;
-    ~Poller() = default;
+    Poller()  {};
+    ~Poller() {};
     
     bool registerFd(int fd) {
         if (fd < 0 || _fdToIndex.find(fd) != _fdToIndex.end())
