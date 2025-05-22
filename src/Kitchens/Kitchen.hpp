@@ -33,9 +33,9 @@ public:
             if (_lastRestock + std::chrono::milliseconds(_restockMs) < std::chrono::steady_clock::now()) {
                 _stock.restock();
                 _lastRestock = std::chrono::steady_clock::now();
-                _cooks.submit(PizzaType::Regina);
-                _cooks.submit(PizzaType::Margarita);
-                _cooks.submit(PizzaType::Americana);
+                _cooks.submit(Pizza(PizzaType::Regina, PizzaSize::S));
+                _cooks.submit(Pizza(PizzaType::Margarita, PizzaSize::M));
+                _cooks.submit(Pizza(PizzaType::Americana, PizzaSize::L));
                 std::cout << getStatus() << std::endl;
             }
         }

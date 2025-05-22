@@ -8,7 +8,8 @@
 #ifndef PIZZAQUEUE_HPP_
     #define PIZZAQUEUE_HPP_
 
-#include "../common/plazza.hpp"
+#include "../common/Pizza.hpp"
+#include <chrono>
 #include <cstddef>
 #include <functional>
 #include <iostream>
@@ -23,7 +24,7 @@ class PizzaQueue {
         PizzaQueue(size_t maxSize) : _maxSize(maxSize), _shutdown(false) {}
         ~PizzaQueue() = default;
 
-        bool push(PizzaType pizza) {
+        bool push(Pizza pizza) {
             std::unique_lock<std::mutex> lock(_mutex);
             if (_queue.size() >= _maxSize || _shutdown)
                 return false;
@@ -38,12 +39,12 @@ class PizzaQueue {
             if (_shutdown || _queue.empty())
                 return nullptr;
 
-            PizzaType value = _queue.front();
+            Pizza pizza = _queue.front();
             _queue.pop();
-            return [value]() -> void {
-                std::cout  << "Cooking pizza: " << value << std::endl;
-                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
-                std::cout << "Pizza " << value << " is ready!" << std::endl;
+            return [pizza]() -> void {
+                std::cout  << "Cooking pizza: " << pizza.type << std::endl;
+                std::this_thread::sleep_for(std::chrono::seconds(pizza.getBaseBakingTime()));
+                std::cout << "Pizza " << pizza.type << " is ready!" << std::endl;
             };
         }
 
@@ -64,7 +65,7 @@ class PizzaQueue {
         }
     private:
         size_t _maxSize;
-        std::queue<PizzaType> _queue;
+        std::queue<Pizza> _queue;
         std::mutex _mutex;
         std::condition_variable _cv;
         bool _shutdown;

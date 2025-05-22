@@ -34,7 +34,7 @@ class CookPool {
             }
         }
 
-        bool submit(PizzaType pizza) {
+        bool submit(Pizza pizza) {
             return _pizzaQueue.push(pizza);
         }
 
