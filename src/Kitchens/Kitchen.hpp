@@ -33,11 +33,11 @@ public:
             if (_lastRestock + std::chrono::milliseconds(_restockMs) < std::chrono::steady_clock::now()) {
                 _stock.restock();
                 _lastRestock = std::chrono::steady_clock::now();
-                std::cout << "Restocking ingredients..." << std::endl;
-                std::cout << _stock.getStock() << std::endl;
+                _cooks.submit(PizzaType::Regina);
+                _cooks.submit(PizzaType::Margarita);
+                _cooks.submit(PizzaType::Americana);
             }
         }
-        std::cout << "Kitchen shutting down..." << std::endl;
     }
 private:
     void communicate() {
@@ -61,12 +61,12 @@ private:
     int _cookMul;
     int _nbCooks;
     int _restockMs;
+    std::chrono::time_point<std::chrono::steady_clock> _lastActive;
+    std::chrono::time_point<std::chrono::steady_clock> _lastRestock;
     UnixSocket _socket;
     Poller _poller;
     IngredientStock _stock;
     CookPool _cooks;
-    std::chrono::time_point<std::chrono::steady_clock> _lastActive;
-    std::chrono::time_point<std::chrono::steady_clock> _lastRestock;
 };
 
 #endif /* !KITCHEN_HPP_ */

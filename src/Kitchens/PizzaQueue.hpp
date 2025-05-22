@@ -11,6 +11,7 @@
 #include "../common/plazza.hpp"
 #include <cstddef>
 #include <functional>
+#include <iostream>
 #include <queue>
 #include <mutex>
 #include <condition_variable> 
@@ -34,14 +35,16 @@ class PizzaQueue {
         std::function<void()> pop() {
             std::unique_lock<std::mutex> lock(_mutex);
             _cv.wait(lock, [this] { return !_queue.empty() || _shutdown; });
-            
-            // Exit with empty function if shutting down
             if (_shutdown || _queue.empty())
                 return nullptr;
-                
+
             PizzaType value = _queue.front();
             _queue.pop();
-            return []() -> void { std::this_thread::sleep_for(std::chrono::milliseconds(1000)); };
+            return [value]() -> void {
+                std::cout  << "Cooking pizza: " << value << std::endl;
+                std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+                std::cout << "Pizza " << value << " is ready!" << std::endl;
+            };
         }
 
         void shutdown() {

@@ -33,8 +33,8 @@ class CookPool {
             }
         }
 
-        void submit(PizzaType pizza) {
-            _pizzaQueue.push(pizza);
+        bool submit(PizzaType pizza) {
+            return _pizzaQueue.push(pizza);
         }
 
         std::vector<bool> getBusyStatus() const {
