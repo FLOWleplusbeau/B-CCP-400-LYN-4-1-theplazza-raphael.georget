@@ -8,6 +8,7 @@
 #ifndef COOKPOOL_HPP_
     #define COOKPOOL_HPP_
 
+#include <cstddef>
 #include <vector>
 #include <memory>
 #include "PizzaQueue.hpp"
@@ -52,6 +53,10 @@ class CookPool {
                 if (cook->isBusy()) count++;
             }
             return count;
+        }
+
+        size_t getQueueSize() {
+            return _pizzaQueue.getSize();
         }
 
     private:

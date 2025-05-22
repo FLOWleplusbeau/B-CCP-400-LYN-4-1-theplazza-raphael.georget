@@ -36,8 +36,17 @@ public:
                 _cooks.submit(PizzaType::Regina);
                 _cooks.submit(PizzaType::Margarita);
                 _cooks.submit(PizzaType::Americana);
+                std::cout << getStatus() << std::endl;
             }
         }
+    }
+
+    std::string getStatus() {
+        std::string status;
+        status += "Cooks: " + std::to_string(_cooks.getBusyCount()) + "/" + std::to_string(_nbCooks) + "\n";
+        status += "Queue: " + std::to_string(_cooks.getQueueSize()) + "/" + std::to_string(_nbCooks) + "\n";
+        status += "Stock: \n" + _stock.getStock();
+        return status;
     }
 private:
     void communicate() {
@@ -56,6 +65,13 @@ private:
             }
             std::string data(buffer.begin(), buffer.begin() + n);
             std::cout << "Received data: " << data << std::endl;
+        }
+        std::vector<int> writeFds = _poller.getReadyWriteFds();
+        for (int fd : writeFds) {
+            if (fd != _socket.getFd()) {
+                continue;
+            }
+            // Write logic here
         }
     }
     int _cookMul;
