@@ -12,6 +12,7 @@ namespace Reception {
     _multiplier(m),
     _number(n),
     _time(t),
+    _kitchenManager(m, n, t),
     _kitchen_queue()
     {}
 
@@ -27,11 +28,10 @@ namespace Reception {
                 throw std::invalid_argument("Invalid command format: " + token);
             }
             int quantity = std::stoi(quantityStr.substr(1));
-            pizza_t pizza;
-            pizza.type = parseType(typeStr);
-            pizza.size = parseSize(sizeStr);
-            pizza.quantity = quantity;
-            _kitchen_queue.push(pizza);
+            Pizza pizza(parseType(typeStr), parseSize(sizeStr));
+            for (int i = 0; i < quantity; ++i) {
+                _kitchenManager.dispatchPizza(pizza);
+            }
         }
     }
 

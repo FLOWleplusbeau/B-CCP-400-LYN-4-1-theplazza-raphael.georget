@@ -15,6 +15,7 @@
 #include <stdexcept>
 #include <vector>
 #include "../Kitchens/Kitchen.hpp"
+#include "KitchenProcess.hpp"
 #include "../common/ConnectionHandler.hpp"
 #include "../common/DummyConnection.hpp"
 
@@ -28,9 +29,8 @@ class KitchenManager {
         ~KitchenManager() {
             waitAll();
         }
-        void createKitchen() {
+        KitchenProcess &createKitchen() {
             int fds[2];
-
             if (socketpair(AF_UNIX, SOCK_STREAM, 0, fds) < 0)
                 throw std::runtime_error("socketpair failed");
             pid_t pid = fork();
@@ -41,29 +41,48 @@ class KitchenManager {
                 exit(0);
             } else if (pid > 0) {
                 close(fds[1]);
-                processes.push_back(pid);
+                _processes.emplace_back(pid, fds[0]);
                 _connectionHandler.addConnection(std::make_unique<DummyConnection>(std::make_unique<UnixSocket>(fds[0])));
-                std::string message = "Kitchen created";
-                _connectionHandler.broadcast(std::vector<uint8_t>(message.begin(), message.end()));
+                return _processes.back();
             } else {
                 throw std::runtime_error("fork failed");
             }
         }
-    
-        void waitAll() {
-            for (const auto& proc : processes) {
-                waitpid(proc, nullptr, 0);
-            }
-            processes.clear();
+
+        void dispatchPizza(const Pizza &pizza) {
+            // for (const auto &proc : _processes) {
+            //     if (proc == pizza.getKitchenId()) {
+            //         _connectionHandler.sendPizza(pizza);
+            //         return;
+            //     }
+            // }
+            KitchenProcess &process = createKitchen();
+            process.sendPizza(pizza);
         }
     
-        const std::vector<int> &getKitchens() const { return processes; }
+        void waitAll() {
+            for (const auto &proc : _processes) {
+                proc.wait();
+            }
+            _processes.clear();
+        }
+
+        void clear() {
+            for (auto it = _processes.begin(); it != _processes.end();) {
+                if (!it->isAlive()) {
+                    it->wait();
+                    it = _processes.erase(it);
+                } else {
+                    ++it;
+                }
+            }
+        }
 
     private:
         int _cookMul;
         int _nbCooks;
         int _restockMs;
-        std::vector<int> processes;
+        std::vector<KitchenProcess> _processes;
         ConnectionHandler _connectionHandler;
 };
 
