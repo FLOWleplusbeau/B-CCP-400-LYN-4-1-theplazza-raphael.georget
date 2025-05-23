@@ -17,7 +17,6 @@ namespace Reception {
             void run();
         private:
             bool isPizzaCommand(std::string command);
-            void showCommand() const;
     };
 }
 

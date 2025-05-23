@@ -23,12 +23,10 @@ namespace Reception {
         AReception(int m, int n, int t);
         ~AReception() override = default;
         void takeCommand(std::string command) final;
-        pizza_t &getLastCommand() final;
     protected:
         int                     _multiplier;
         int                     _number;
         int                     _time;
-        std::queue<pizza_t>     _kitchen_queue;
         KitchenManager          _kitchenManager;
         PizzaSize parseSize(const std::string& str) final;
         PizzaType parseType(const std::string& str) final;

@@ -16,7 +16,6 @@ namespace Reception {
     public:
         virtual ~IReception() = default;
         virtual void takeCommand(std::string command) = 0;
-        virtual pizza_t &getLastCommand() = 0;
     protected:
         virtual PizzaSize parseSize(const std::string& str) = 0;
         virtual PizzaType parseType(const std::string& str) = 0;

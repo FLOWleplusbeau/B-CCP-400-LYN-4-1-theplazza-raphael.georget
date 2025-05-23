@@ -5,8 +5,8 @@
 ** client
 */
 
-#include "../../src/common/UnixSocket.hpp"
-#include "../../src/common/UnixAddress.hpp"
+#include "../../src/common/communication/UnixSocket.hpp"
+#include "../../src/common/communication/UnixAddress.hpp"
 #include "connection.hpp"
 #include <iostream>
 #include <thread>

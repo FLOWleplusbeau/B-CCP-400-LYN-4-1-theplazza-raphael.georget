@@ -16,8 +16,8 @@
 #include <vector>
 #include "../Kitchens/Kitchen.hpp"
 #include "KitchenProcess.hpp"
-#include "../common/ConnectionHandler.hpp"
-#include "../common/DummyConnection.hpp"
+#include "../common/communication/ConnectionHandler.hpp"
+#include "../common/communication/DummyConnection.hpp"
 
 class KitchenManager {
     public:

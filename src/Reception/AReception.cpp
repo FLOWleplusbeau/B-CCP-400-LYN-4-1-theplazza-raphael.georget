@@ -12,8 +12,7 @@ namespace Reception {
     _multiplier(m),
     _number(n),
     _time(t),
-    _kitchenManager(m, n, t),
-    _kitchen_queue()
+    _kitchenManager(m, n, t)
     {}
 
     void AReception::takeCommand(std::string command) {
@@ -33,10 +32,6 @@ namespace Reception {
                 _kitchenManager.dispatchPizza(pizza);
             }
         }
-    }
-
-    pizza_t &AReception::getLastCommand() {
-        return (_kitchen_queue.back());
     }
 
     PizzaSize AReception::parseSize(const std::string &str) {

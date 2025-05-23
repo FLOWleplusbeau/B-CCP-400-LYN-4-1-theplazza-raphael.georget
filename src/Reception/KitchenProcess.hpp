@@ -8,7 +8,7 @@
 #ifndef KITCHENPROCESS_HPP_
     #define KITCHENPROCESS_HPP_
 
-#include "../common/UnixSocket.hpp"
+#include "../common/communication/UnixSocket.hpp"
 #include "../common/Pizza.hpp"
 #include <cstdint>
 #include <sys/wait.h>

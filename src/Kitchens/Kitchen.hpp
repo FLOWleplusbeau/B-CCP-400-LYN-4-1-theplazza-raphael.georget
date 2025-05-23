@@ -8,8 +8,8 @@
 #ifndef KITCHEN_HPP_
 #define KITCHEN_HPP_
 
-#include "../common/UnixSocket.hpp"
-#include "../common/Poller.hpp"
+#include "../common/communication/UnixSocket.hpp"
+#include "../common/communication/Poller.hpp"
 #include "CookPool.hpp"
 #include "IngredientStock.hpp"
 #include <chrono>

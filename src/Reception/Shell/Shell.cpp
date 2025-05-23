@@ -31,22 +31,11 @@ namespace Reception {
             }
             if (isPizzaCommand(input)) {
                 AReception::takeCommand(input);
-                showCommand();
             }
         }
     }
 
     bool Shell::isPizzaCommand(std::string command) {
         return true;
-    }
-
-    void Shell::showCommand() const {
-        if (_kitchen_queue.empty())
-            return;
-        pizza_t pizza = _kitchen_queue.back();
-        std::cout   << "PizzaType = " << pizza.type << "\n"
-                    << "PizzaSize = " << pizza.size << "\n"
-                    << "qte = " << pizza.quantity << "\n"
-                    << std::endl;
     }
 }
