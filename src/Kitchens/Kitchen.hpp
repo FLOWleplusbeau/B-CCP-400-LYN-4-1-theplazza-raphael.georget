@@ -25,20 +25,25 @@ public:
         , _cooks(nbCooks), _stock(), _poller()
         {
             _poller.registerFd(_socket.getFd());
+            std::cout << "Kitchen created with " << _nbCooks << " cooks." << std::endl;
         }
-    ~Kitchen() {};
+    ~Kitchen() {
+        std::cout << "Kitchen destroyed." << std::endl;
+    };
     void run() {
+        std::cout << "Kitchen is running..." << std::endl;
         while (_lastActive + std::chrono::seconds(5) > std::chrono::steady_clock::now()) {
             communicate();
             if (_lastRestock + std::chrono::milliseconds(_restockMs) < std::chrono::steady_clock::now()) {
-                _stock.restock();
-                _lastRestock = std::chrono::steady_clock::now();
-                _cooks.submit(Pizza(PizzaType::Regina, PizzaSize::S));
-                _cooks.submit(Pizza(PizzaType::Margarita, PizzaSize::M));
-                _cooks.submit(Pizza(PizzaType::Americana, PizzaSize::L));
-                std::cout << getStatus() << std::endl;
+                // _stock.restock();
+                // _lastRestock = std::chrono::steady_clock::now();
+                // _cooks.submit(Pizza(PizzaType::Regina, PizzaSize::S));
+                // _cooks.submit(Pizza(PizzaType::Margarita, PizzaSize::M));
+                // _cooks.submit(Pizza(PizzaType::Americana, PizzaSize::L));
+                // std::cout << getStatus() << std::endl;
             }
         }
+        std::cout << "Kitchen stopped running" << std::endl;
     }
 
     std::string getStatus() {
@@ -56,10 +61,11 @@ private:
             if (fd != _socket.getFd()) {
                 continue;
             }
-            std::vector<uint8_t> buffer(1024);
             std::cout << "Receiving data..." << std::endl;
+            std::vector<uint8_t> buffer(1024);
             ssize_t n = _socket.recv(buffer);
             if (n <= 0) {
+                _socket.close();
                 std::cerr << "Error receiving data" << std::endl;
                 continue;
             }
@@ -71,7 +77,6 @@ private:
             if (fd != _socket.getFd()) {
                 continue;
             }
-            // Write logic here
         }
     }
     int _cookMul;
