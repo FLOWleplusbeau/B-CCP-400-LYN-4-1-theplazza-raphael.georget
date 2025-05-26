@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2025
 ** B-CCP-400-LYN-4-1-theplazza-raphael.georget
 ** File description:
-** ThreadWorke
+** Cook
 */
 
 #ifndef WORKER_THREAD_HPP_
@@ -12,40 +12,14 @@
 #include <atomic>
 #include <functional>
 
-// Cook aka WorkerThread
 class Cook {
     public:
-        Cook(size_t id) : _id(id), _isBusy(false), _isRunning(true) {}
+        Cook(size_t id);
 
-        void start(std::function<std::function<void()>()> getTask) {
-            _thread = std::thread([this, getTask]() {
-                while (_isRunning) {
-                    auto task = getTask();
-                    if (task) {
-                        _isBusy = true;
-                        task();
-                        _isBusy = false;
-                    } else {
-                        _isRunning = false;
-                    }
-                }
-            });
-        }
-
-        void stop() {
-            _isRunning = false;
-            if (_thread.joinable()) {
-                _thread.join();
-            }
-        }
-
-        bool isBusy() const {
-            return _isBusy;
-        }
-
-        size_t getId() const {
-            return _id;
-        }
+        void start(std::function<std::function<void()>()> getTask);
+        void stop();
+        bool isBusy() const;
+        size_t getId() const;
 
     private:
         size_t _id;
