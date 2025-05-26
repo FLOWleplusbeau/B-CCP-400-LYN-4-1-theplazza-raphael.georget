@@ -25,6 +25,10 @@ add_executable(plazza ${SRC_DIR}/main.cpp
         ${SRC_DIR}/common/communication/UnixAddress.cpp
         ${SRC_DIR}/common/communication/Poller.cpp
         ${SRC_DIR}/common/communication/ConnectionHandler.cpp
+        ${SRC_DIR}/common/Pizza.cpp
+        ${SRC_DIR}/common/Logger.cpp
+        ${SRC_DIR}/common/Ingredient.cpp
+        ${SRC_DIR}/Kitchens/PizzaQueue.cpp
 )
 
 # ============================
@@ -39,11 +43,15 @@ add_executable(plazza_gui
         ${SRC_DIR}/Kitchens/IngredientStock.cpp
         ${SRC_DIR}/Kitchens/CookPool.cpp
         ${SRC_DIR}/Kitchens/Cook.cpp
+        ${SRC_DIR}/Kitchens/PizzaQueue.cpp
         ${SRC_DIR}/common/communication/ASocket.cpp
         ${SRC_DIR}/common/communication/UnixSocket.cpp
         ${SRC_DIR}/common/communication/UnixAddress.cpp
         ${SRC_DIR}/common/communication/Poller.cpp
         ${SRC_DIR}/common/communication/ConnectionHandler.cpp
+        ${SRC_DIR}/common/Pizza.cpp
+        ${SRC_DIR}/common/Logger.cpp
+        ${SRC_DIR}/common/Ingredient.cpp
 )
 
 target_link_libraries(plazza_gui
@@ -70,11 +78,15 @@ add_executable(unit_tests
         ${SRC_DIR}/Kitchens/IngredientStock.cpp
         ${SRC_DIR}/Kitchens/CookPool.cpp
         ${SRC_DIR}/Kitchens/Cook.cpp
+        ${SRC_DIR}/Kitchens/PizzaQueue.cpp
         ${SRC_DIR}/common/communication/ASocket.cpp
         ${SRC_DIR}/common/communication/UnixSocket.cpp
         ${SRC_DIR}/common/communication/UnixAddress.cpp
         ${SRC_DIR}/common/communication/Poller.cpp
         ${SRC_DIR}/common/communication/ConnectionHandler.cpp
+        ${SRC_DIR}/common/Pizza.cpp
+        ${SRC_DIR}/common/Logger.cpp
+        ${SRC_DIR}/common/Ingredient.cpp
 )
 
 target_link_libraries(unit_tests ${CRITERION_LIBRARIES})
