@@ -74,7 +74,7 @@ private:
     }
 
     void handleCommand(std::vector<uint8_t> &buffer) {
-        std::string data(buffer.begin(), buffer.begin() + n);
+        std::string data(buffer.begin(), buffer.begin() + buffer.size());
         std::istringstream iss(data);
         std::string firstWord;
         iss >> firstWord;
