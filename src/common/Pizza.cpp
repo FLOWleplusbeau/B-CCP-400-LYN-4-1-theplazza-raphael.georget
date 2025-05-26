@@ -42,3 +42,28 @@ std::vector<std::string> Pizza::getIngredients() const {
     }
     return {};
 }
+
+std::string Pizza::getTypeName() const {
+    switch (getType()) {
+        case Margarita: return "Margarita";
+        case Regina: return "Regina";
+        case Americana: return "Americana";
+        case Fantasia: return "Fantasia";
+    }
+    return "Unknown";
+}
+
+std::string Pizza::getSizeName() const {
+    switch (getSize()) {
+        case S: return "S";
+        case M: return "M";
+        case L: return "L";
+        case XL: return "XL";
+        case XXL: return "XXL";
+    }
+    return "Unknown";
+}
+
+std::string Pizza::toString() const {
+    return getTypeName() + " (" + getSizeName() + ")";
+}

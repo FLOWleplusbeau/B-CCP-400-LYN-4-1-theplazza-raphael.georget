@@ -44,6 +44,9 @@ class Pizza {
         PizzaSize getSize() const;
         int getBaseBakingTime() const;
         std::vector<std::string> getIngredients() const;
+        std::string getTypeName() const;
+        std::string getSizeName() const;
+        std::string toString() const;
     private:
         uint8_t data;
 };
