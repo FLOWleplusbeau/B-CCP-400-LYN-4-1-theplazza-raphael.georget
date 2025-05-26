@@ -13,8 +13,10 @@
 #include "CookPool.hpp"
 #include "IngredientStock.hpp"
 #include <chrono>
+#include <cstdint>
 #include <sys/types.h>
 #include <vector>
+#include <sstream>
 
 class Kitchen {
 public:
@@ -61,7 +63,7 @@ private:
                 _socket.close();
                 continue;
             }
-            std::string data(buffer.begin(), buffer.begin() + n);
+            handleCommand(buffer);
         }
         std::vector<int> writeFds = _poller.getReadyWriteFds();
         for (int fd : writeFds) {
@@ -70,6 +72,41 @@ private:
             }
         }
     }
+
+    void handleCommand(std::vector<uint8_t> &buffer) {
+        std::string data(buffer.begin(), buffer.begin() + n);
+        std::istringstream iss(data);
+        std::string firstWord;
+        iss >> firstWord;
+
+        _lastActive = std::chrono::steady_clock::now();
+
+        if (firstWord == "STATUS") {
+            std::string status = getStatus();
+            _socket.send(std::vector<uint8_t>(status.begin(), status.end()));
+        } else if (firstWord == "ORDER") {
+            std::cout << "Received order: " << data << std::endl;
+            std::string typeStr, sizeStr;
+            int type, size;
+            iss >> typeStr >> sizeStr;
+            if (typeStr.empty() || sizeStr.empty()) {
+                return;
+            }
+            type = std::stoi(typeStr);
+            size = std::stoi(sizeStr);
+            if (type < 1 || type > 4 || size < 1 || size > 5) {
+                std::cerr << "Invalid pizza type or size: " << typeStr << " " << sizeStr << std::endl;
+                return;
+            }
+            Pizza pizza = Pizza(static_cast<PizzaType>(type), static_cast<PizzaSize>(size));
+            if (!_cooks.submit(pizza)) {
+                // Handle queue full
+                return;
+            }
+        } else {
+            // Handle unknown command
+        }
+    };
     int _cookMul;
     int _nbCooks;
     int _restockMs;

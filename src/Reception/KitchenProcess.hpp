@@ -29,7 +29,9 @@ class KitchenProcess {
             return buffer[0];
         }
         void sendPizza(const Pizza &pizza) {
-            // _socket.send(pizza);
+            std::string string = "ORDER " + std::to_string(static_cast<int>(pizza.getType())) + " " + std::to_string(static_cast<int>(pizza.getSize())) + "\n";
+            std::vector<uint8_t> message(string.begin(), string.end());
+            _socket.send(message);
         };
         int getPid() const {
             return _pid;

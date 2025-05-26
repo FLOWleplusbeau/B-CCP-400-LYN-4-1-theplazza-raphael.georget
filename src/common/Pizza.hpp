@@ -11,6 +11,8 @@
 #include <cstdint>
 #include <string>
 #include <vector>
+#include <algorithm>
+#include <stdexcept>
 
 enum PizzaType
 {
@@ -53,6 +55,14 @@ class Pizza {
         PizzaSize size = static_cast<PizzaSize>(data & 0x0F);
         return Pizza(type, size);
     }
+
+    PizzaType getType() const {
+        return type;
+    };
+
+    PizzaSize getSize() const {
+        return size;
+    };
 
     int getBaseBakingTime() const {
         switch (type) {

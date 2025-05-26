@@ -59,8 +59,8 @@ class KitchenManager {
             //     }
             // }
             KitchenProcess &process = createKitchen();
-            _logger.log("Dispatching pizza to new kitchen process");
             process.sendPizza(pizza);
+            _logger.log("Dispatching pizza to new kitchen process");
         }
     
         void waitAll() {
