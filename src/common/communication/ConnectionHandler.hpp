@@ -13,7 +13,6 @@
 #include <unordered_map>
 #include <vector>
 #include <memory>
-#include <iostream>
 
 
 class ConnectionHandler {
@@ -28,7 +27,6 @@ public:
         int fd = connection->getSocket().getFd();
         _connections[fd] = std::move(connection);
         _poller.registerFd(fd);
-        std::cout << "Connection added" << std::endl;
     }
 
     void poll(int timeout = 0) {
@@ -41,7 +39,6 @@ public:
             it->second->onClose();
             _connections.erase(it);
             _poller.unregisterFd(fd);
-            std::cout << "Connection removed" << std::endl;
         }
     }
     
