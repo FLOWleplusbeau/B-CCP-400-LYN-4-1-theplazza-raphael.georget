@@ -16,6 +16,7 @@ include_directories(${INCLUDE_DIR})
 add_executable(plazza ${SRC_DIR}/main.cpp
         ${SRC_DIR}/Reception/Shell/Shell.cpp
         ${SRC_DIR}/Reception/AReception.cpp
+        ${SRC_DIR}/Reception/KitchenConnection.cpp
         ${SRC_DIR}/Kitchens/Kitchen.cpp
         ${SRC_DIR}/Kitchens/IngredientStock.cpp
         ${SRC_DIR}/Kitchens/CookPool.cpp
@@ -39,6 +40,7 @@ add_executable(plazza_gui
         ${SRC_DIR}/main_gui.cpp
         ${SRC_DIR}/Reception/Shell/Shell.cpp
         ${SRC_DIR}/Reception/AReception.cpp
+        ${SRC_DIR}/Reception/KitchenConnection.cpp
         ${SRC_DIR}/Kitchens/Kitchen.cpp
         ${SRC_DIR}/Kitchens/IngredientStock.cpp
         ${SRC_DIR}/Kitchens/CookPool.cpp
@@ -74,6 +76,7 @@ add_executable(unit_tests
         ${TEST_DIR}/Test_reception.cpp
         ${TEST_DIR}/Test_pizza.cpp
         ${SRC_DIR}/Reception/AReception.cpp
+        ${SRC_DIR}/Reception/KitchenConnection.cpp
         ${SRC_DIR}/Kitchens/Kitchen.cpp
         ${SRC_DIR}/Kitchens/IngredientStock.cpp
         ${SRC_DIR}/Kitchens/CookPool.cpp

@@ -8,6 +8,7 @@
 #ifndef KITCHENMANAGER_HPP_
     #define KITCHENMANAGER_HPP_
 
+#include <memory>
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <sys/wait.h>
@@ -44,7 +45,10 @@ class KitchenManager {
             } else if (pid > 0) {
                 close(fds[1]);
                 _processes.emplace_back(pid, fds[0]);
-                _connectionHandler.addConnection(std::make_unique<KitchenConnection>(std::make_unique<UnixSocket>(fds[0])));
+                _logger.log("Kitchen " + std::to_string(pid) + " opened.");
+                std::unique_ptr<KitchenConnection> connection =
+                    std::make_unique<KitchenConnection>(std::make_unique<UnixSocket>(fds[0]), pid,  _logger);
+                _connectionHandler.addConnection(std::move(connection));
                 return _processes.back();
             } else {
                 throw std::runtime_error("fork failed");
@@ -66,7 +70,7 @@ class KitchenManager {
             // }
             KitchenProcess &process = createKitchen();
             process.sendPizza(pizza);
-            _logger.log("Dispatching pizza to new kitchen process");
+            _logger.log("Pizza dispatched to kitchen " + std::to_string(process.getPid()) + ".");
         }
     
         void waitAll() {
