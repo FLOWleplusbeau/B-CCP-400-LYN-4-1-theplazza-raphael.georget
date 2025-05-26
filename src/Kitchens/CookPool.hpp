@@ -17,7 +17,7 @@
 // CookPool aka ThreadPool
 class CookPool {
     public:
-        CookPool(size_t nbCooks);
+        CookPool(size_t nbCooks, int cookMul);
         ~CookPool();
 
         bool submit(Pizza pizza);

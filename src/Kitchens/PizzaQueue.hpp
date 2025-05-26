@@ -21,7 +21,7 @@
 
 class PizzaQueue {
     public:
-        PizzaQueue(size_t maxSize) : _maxSize(maxSize), _shutdown(false) {}
+        PizzaQueue(size_t maxSize, int cookMul) : _maxSize(maxSize), _cookMul(cookMul), _shutdown(false) {}
         ~PizzaQueue() = default;
 
         bool push(Pizza pizza) {
@@ -41,10 +41,13 @@ class PizzaQueue {
 
             Pizza pizza = _queue.front();
             _queue.pop();
-            return [pizza]() -> void {
-                std::cout  << "Cooking pizza: " << pizza.type << std::endl;
-                std::this_thread::sleep_for(std::chrono::seconds(pizza.getBaseBakingTime()));
-                std::cout << "Pizza " << pizza.type << " is ready!" << std::endl;
+            int mul = _cookMul;
+            return [pizza, mul]() -> void {
+                std::cout  << "Cooking pizza: " << pizza.getType() << std::endl;
+                int bakeTime = pizza.getBaseBakingTime() * mul;
+                std::cout << "Baking time: " << bakeTime << " seconds." << std::endl;
+                std::this_thread::sleep_for(std::chrono::seconds(bakeTime));
+                std::cout << "Pizza " << pizza.getType() << " is ready!" << std::endl;
             };
         }
 
@@ -64,6 +67,7 @@ class PizzaQueue {
             return _queue.size() >= _maxSize;
         }
     private:
+        int _cookMul;
         size_t _maxSize;
         std::queue<Pizza> _queue;
         std::mutex _mutex;

@@ -13,7 +13,7 @@
 Kitchen::Kitchen(int cookMul, int nbCooks, int restockMs, int socketFd)
     : _cookMul(cookMul), _nbCooks(nbCooks), _restockMs(restockMs), _socket(socketFd)
     , _lastActive(std::chrono::steady_clock::now()), _lastRestock(std::chrono::steady_clock::now())
-    , _cooks(nbCooks), _stock(), _poller()
+    , _cooks(nbCooks, cookMul), _stock(), _poller()
 {
     _poller.registerFd(_socket.getFd());
 }
@@ -28,6 +28,9 @@ void Kitchen::run() {
             // _cooks.submit(Pizza(PizzaType::Margarita, PizzaSize::M));
             // _cooks.submit(Pizza(PizzaType::Americana, PizzaSize::L));
             // std::cout << getStatus() << std::endl;
+        }
+        if (_cooks.getBusyCount() > 0) {
+            _lastActive = std::chrono::steady_clock::now();
         }
     }
 }
