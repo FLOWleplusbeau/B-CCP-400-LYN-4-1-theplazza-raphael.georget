@@ -14,18 +14,11 @@
 
 class UnixSocket : public ASocket {
     public:
-        UnixSocket() {
-            _fd = socket(AF_UNIX, SOCK_STREAM, 0);
-        }
-        explicit UnixSocket(int fd) : ASocket(fd) {}
-        ~UnixSocket() override {
-            if (_fd >= 0)
-                close();
-        }
+        UnixSocket();
+        explicit UnixSocket(int fd);
+        ~UnixSocket() override;
     protected:
-        std::unique_ptr<ISocket> createSocketFromFd(int fd) override {
-            return std::make_unique<UnixSocket>(fd);
-        }
+        std::unique_ptr<ISocket> createSocketFromFd(int fd) override;
 };
 
 #endif /* !UNIXSOCKET_HPP_ */
