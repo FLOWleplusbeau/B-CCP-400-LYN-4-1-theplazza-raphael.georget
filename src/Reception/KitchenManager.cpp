@@ -9,7 +9,7 @@
 
 void KitchenManager::dispatchPizza(const Pizza &pizza)
 {
-    KitchenConnection *kitchen = findAvailableKitchen();
+    KitchenConnection *kitchen = nullptr;
     
     if (!kitchen) {
         kitchen = &createKitchen();

@@ -76,34 +76,43 @@ void Kitchen::communicate() {
 
 void Kitchen::handleCommand(std::vector<uint8_t> &buffer) {
     std::string data(buffer.begin(), buffer.begin() + buffer.size());
-    std::istringstream iss(data);
-    std::string firstWord;
-    iss >> firstWord;
-
-    _lastActive = std::chrono::steady_clock::now();
-
-    if (firstWord == "STATUS") {
-        std::string status = getStatus();
-        _socket.send(std::vector<uint8_t>(status.begin(), status.end()));
-    } else if (firstWord == "ORDER") {
-        std::string typeStr, sizeStr;
-        int type, size;
-        iss >> typeStr >> sizeStr;
-        if (typeStr.empty() || sizeStr.empty()) {
-            return;
+    std::istringstream dataStream(data);
+    std::string line;
+    
+    while (std::getline(dataStream, line)) {
+        if (line.empty()) {
+            continue;
         }
-        type = std::stoi(typeStr);
-        size = std::stoi(sizeStr);
-        // if (type < 1 || type > 4 || size < 1 || size > 5) {
-        //     std::cerr << "Invalid pizza type or size: " << typeStr << " " << sizeStr << std::endl;
-        //     return;
-        // }
-        Pizza pizza = Pizza(static_cast<PizzaType>(type), static_cast<PizzaSize>(size));
-        if (!_cooks.submit(pizza)) {
-            // Handle queue full
-            return;
+        
+        std::istringstream iss(line);
+        std::string firstWord;
+        iss >> firstWord;
+
+        _lastActive = std::chrono::steady_clock::now();
+
+        if (firstWord == "STATUS") {
+            std::string status = getStatus();
+            _socket.send(std::vector<uint8_t>(status.begin(), status.end()));
+        } else if (firstWord == "ORDER") {
+            std::string typeStr, sizeStr;
+            int type, size;
+            iss >> typeStr >> sizeStr;
+            if (typeStr.empty() || sizeStr.empty()) {
+                continue;
+            }
+            type = std::stoi(typeStr);
+            size = std::stoi(sizeStr);
+            // if (type < 1 || type > 4 || size < 1 || size > 5) {
+            //     std::cerr << "Invalid pizza type or size: " << typeStr << " " << sizeStr << std::endl;
+            //     continue;
+            // }
+            Pizza pizza = Pizza(static_cast<PizzaType>(type), static_cast<PizzaSize>(size));
+            if (!_cooks.submit(pizza)) {
+                // Handle queue full
+                continue;
+            }
+        } else {
+            // Handle unknown command
         }
-    } else {
-        // Handle unknown command
     }
 }
