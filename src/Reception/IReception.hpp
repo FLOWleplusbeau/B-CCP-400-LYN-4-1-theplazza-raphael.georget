@@ -8,7 +8,6 @@
 #ifndef IRECEPTION_HPP
     #define IRECEPTION_HPP
 #include <string>
-#include <memory>
 #include "../common/Pizza.hpp"
 
 namespace Reception {

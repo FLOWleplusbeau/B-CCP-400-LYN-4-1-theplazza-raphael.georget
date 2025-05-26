@@ -9,25 +9,22 @@
     #define ARECEPTION_HPP
     #include "IReception.hpp"
     #include "KitchenManager.hpp"
-    #include <iostream>
-    #include <sstream>
+    #include <atomic>
     #include <string>
-    #include <queue>
-    #include <algorithm>
-    #include <cctype>
-    #include <stdexcept>
     #include "../common/Logger.hpp"
 
 namespace Reception {
     class AReception : public IReception {
     public:
         AReception(int m, int n, int t);
-        ~AReception() override = default;
+        ~AReception() override;
         void takeCommand(std::string command) final;
     protected:
         int                     _multiplier;
         int                     _number;
         int                     _time;
+        std::atomic<bool>       _running;
+        std::thread             _communicationThread;
         KitchenManager          _kitchenManager;
         Logger                  _logger;
         PizzaSize parseSize(const std::string& str) final;

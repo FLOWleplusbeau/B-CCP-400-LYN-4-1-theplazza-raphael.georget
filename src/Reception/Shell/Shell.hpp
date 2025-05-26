@@ -8,7 +8,6 @@
 #ifndef SHELL_HPP
     #define SHELL_HPP
     #include "../AReception.hpp"
-    #include <csignal>
     #include <atomic>
 
 

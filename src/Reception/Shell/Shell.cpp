@@ -8,6 +8,7 @@
 #include "Shell.hpp"
 #include <iostream>
 #include <string>
+#include <csignal>
 
 namespace Reception {
     std::atomic<bool> Shell::_running(true);

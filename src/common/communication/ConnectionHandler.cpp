@@ -39,7 +39,7 @@ void ConnectionHandler::handleRead() {
     }
 }
 
-void ConnectionHandler::handleWrite(int fd) {
+void ConnectionHandler::handleWrite() {
     std::vector<int> readyFds = _poller.getReadyWriteFds();
     for (int fd : readyFds) {
         _connections[fd]->onWrite();

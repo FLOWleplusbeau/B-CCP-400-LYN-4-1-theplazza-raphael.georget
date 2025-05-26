@@ -15,9 +15,9 @@
 #include <stdexcept>
 #include <vector>
 #include "../Kitchens/Kitchen.hpp"
+#include "KitchenConnection.hpp"
 #include "KitchenProcess.hpp"
 #include "../common/communication/ConnectionHandler.hpp"
-#include "../common/communication/DummyConnection.hpp"
 #include "../common/Logger.hpp"
 
 
@@ -44,11 +44,17 @@ class KitchenManager {
             } else if (pid > 0) {
                 close(fds[1]);
                 _processes.emplace_back(pid, fds[0]);
-                _connectionHandler.addConnection(std::make_unique<DummyConnection>(std::make_unique<UnixSocket>(fds[0])));
+                _connectionHandler.addConnection(std::make_unique<KitchenConnection>(std::make_unique<UnixSocket>(fds[0])));
                 return _processes.back();
             } else {
                 throw std::runtime_error("fork failed");
             }
+        }
+
+        void update() {
+            _connectionHandler.poll(0);
+            _connectionHandler.handleRead();
+            _connectionHandler.handleWrite();
         }
 
         void dispatchPizza(const Pizza &pizza) {
@@ -85,9 +91,9 @@ class KitchenManager {
         int _cookMul;
         int _nbCooks;
         int _restockMs;
+        ConnectionHandler _connectionHandler;
         Logger &_logger;
         std::vector<KitchenProcess> _processes;
-        ConnectionHandler _connectionHandler;
 };
 
 #endif /* !KITCHENMANAGER_HPP_ */

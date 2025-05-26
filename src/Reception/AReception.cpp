@@ -6,6 +6,10 @@
 */
 
 #include "AReception.hpp"
+#include <algorithm>
+#include <cctype>
+#include <stdexcept>
+#include <sstream>
 
 namespace Reception {
     AReception::AReception(int m, int n, int t) :
@@ -13,7 +17,22 @@ namespace Reception {
     _number(n),
     _time(t),
     _kitchenManager(m, n, t, _logger)
-    {}
+    {
+        _running = true;
+        _communicationThread = std::thread([this]() {
+            while (_running) {
+                _kitchenManager.update();
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            }
+        });
+    }
+
+    AReception::~AReception() {
+        _running = false;
+        if (_communicationThread.joinable()) {
+            _communicationThread.join();
+        }
+    }
 
     void AReception::takeCommand(std::string command) {
         std::stringstream ss(command);

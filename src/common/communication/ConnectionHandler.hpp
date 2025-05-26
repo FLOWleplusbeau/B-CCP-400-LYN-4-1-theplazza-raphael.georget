@@ -23,7 +23,7 @@ public:
     void poll(int timeout = 0);
     void removeConnection(int fd);
     void handleRead();
-    void handleWrite(int fd);
+    void handleWrite();
     void broadcast(const std::vector<uint8_t>& data);
     const std::unordered_map<int, std::unique_ptr<Connection>>& getConnections() const;
 
