@@ -5,6 +5,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 
 set(SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src)
+set(BONUS_DIR ${CMAKE_CURRENT_SOURCE_DIR}/bonus)
 set(INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include)
 set(TEST_DIR ${CMAKE_CURRENT_SOURCE_DIR}/tests)
 
@@ -36,7 +37,7 @@ add_executable(plazza ${SRC_DIR}/main.cpp
 # ============================
 find_package(SFML 2 REQUIRED COMPONENTS graphics window system)
 add_executable(plazza_gui
-        ${SRC_DIR}/main_gui.cpp
+        ${BONUS_DIR}/main_gui.cpp
         ${SRC_DIR}/Reception/Shell/Shell.cpp
         ${SRC_DIR}/Reception/AReception.cpp
         ${SRC_DIR}/Kitchens/Kitchen.cpp
@@ -52,6 +53,8 @@ add_executable(plazza_gui
         ${SRC_DIR}/common/Pizza.cpp
         ${SRC_DIR}/common/Logger.cpp
         ${SRC_DIR}/common/Ingredient.cpp
+        # Bonus :
+        ${BONUS_DIR}/Window.cpp
 )
 
 target_link_libraries(plazza_gui

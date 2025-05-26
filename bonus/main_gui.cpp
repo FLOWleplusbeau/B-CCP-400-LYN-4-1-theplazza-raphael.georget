@@ -6,7 +6,11 @@
 */
 
 #include <iostream>
-#include "Reception/Shell/Shell.hpp"
+#include "../src/Reception/Shell/Shell.hpp"
+#include "Window.hpp"
+#ifdef __APPLE__
+#include "SfmlFix.hpp"
+#endif
 
 static bool isNumber(const std::string &s) {
     for (char const &ch : s)
@@ -69,8 +73,9 @@ int main(int argc, char **argv)
         return (84);
     }
     if (gui) {
-        std::cout << "GUI not implemented yet" << std::endl;
-        return (0);
+        gui::Window window(m, n, t);
+        window.run();
+        return 0;
     } else {
         Reception::Shell shell(m, n, t);
         shell.run();
