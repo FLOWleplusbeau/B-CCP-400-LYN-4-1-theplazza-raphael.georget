@@ -16,6 +16,7 @@
     #include <algorithm>
     #include <cctype>
     #include <stdexcept>
+    #include "../common/Logger.hpp"
 
 namespace Reception {
     class AReception : public IReception {
@@ -28,6 +29,7 @@ namespace Reception {
         int                     _number;
         int                     _time;
         KitchenManager          _kitchenManager;
+        Logger                  _logger;
         PizzaSize parseSize(const std::string& str) final;
         PizzaType parseType(const std::string& str) final;
     };

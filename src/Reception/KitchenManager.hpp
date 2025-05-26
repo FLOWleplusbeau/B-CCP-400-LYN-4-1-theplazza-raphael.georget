@@ -18,11 +18,13 @@
 #include "KitchenProcess.hpp"
 #include "../common/communication/ConnectionHandler.hpp"
 #include "../common/communication/DummyConnection.hpp"
+#include "../common/Logger.hpp"
+
 
 class KitchenManager {
     public:
-        KitchenManager(int cookMul, int nbCooks, int restockMs)
-            : _cookMul(cookMul), _nbCooks(nbCooks), _restockMs(restockMs) {
+        KitchenManager(int cookMul, int nbCooks, int restockMs, Logger &logger)
+            : _cookMul(cookMul), _nbCooks(nbCooks), _restockMs(restockMs), _logger(logger) {
             if (_cookMul <= 0 || _nbCooks <= 0 || _restockMs <= 0)
                 throw std::invalid_argument("Invalid arguments");
         }
@@ -57,6 +59,7 @@ class KitchenManager {
             //     }
             // }
             KitchenProcess &process = createKitchen();
+            _logger.log("Dispatching pizza to new kitchen process");
             process.sendPizza(pizza);
         }
     
@@ -82,6 +85,7 @@ class KitchenManager {
         int _cookMul;
         int _nbCooks;
         int _restockMs;
+        Logger &_logger;
         std::vector<KitchenProcess> _processes;
         ConnectionHandler _connectionHandler;
 };

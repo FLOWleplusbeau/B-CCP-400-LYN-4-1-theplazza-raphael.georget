@@ -13,7 +13,6 @@
 #include "CookPool.hpp"
 #include "IngredientStock.hpp"
 #include <chrono>
-#include <iostream>
 #include <sys/types.h>
 #include <vector>
 
@@ -25,13 +24,9 @@ public:
         , _cooks(nbCooks), _stock(), _poller()
         {
             _poller.registerFd(_socket.getFd());
-            std::cout << "Kitchen created with " << _nbCooks << " cooks." << std::endl;
         }
-    ~Kitchen() {
-        std::cout << "Kitchen destroyed." << std::endl;
-    };
+    ~Kitchen() {};
     void run() {
-        std::cout << "Kitchen is running..." << std::endl;
         while (_lastActive + std::chrono::seconds(5) > std::chrono::steady_clock::now()) {
             communicate();
             if (_lastRestock + std::chrono::milliseconds(_restockMs) < std::chrono::steady_clock::now()) {
@@ -43,7 +38,6 @@ public:
                 // std::cout << getStatus() << std::endl;
             }
         }
-        std::cout << "Kitchen stopped running" << std::endl;
     }
 
     std::string getStatus() {
@@ -61,16 +55,13 @@ private:
             if (fd != _socket.getFd()) {
                 continue;
             }
-            std::cout << "Receiving data..." << std::endl;
             std::vector<uint8_t> buffer(1024);
             ssize_t n = _socket.recv(buffer);
             if (n <= 0) {
                 _socket.close();
-                std::cerr << "Error receiving data" << std::endl;
                 continue;
             }
             std::string data(buffer.begin(), buffer.begin() + n);
-            std::cout << "Received data: " << data << std::endl;
         }
         std::vector<int> writeFds = _poller.getReadyWriteFds();
         for (int fd : writeFds) {

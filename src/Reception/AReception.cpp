@@ -12,7 +12,7 @@ namespace Reception {
     _multiplier(m),
     _number(n),
     _time(t),
-    _kitchenManager(m, n, t)
+    _kitchenManager(m, n, t, _logger)
     {}
 
     void AReception::takeCommand(std::string command) {
