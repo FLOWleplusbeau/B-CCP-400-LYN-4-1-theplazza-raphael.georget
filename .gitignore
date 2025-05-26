@@ -8,3 +8,5 @@ build
 plazza
 a.out
 .cache
+plazza_gui
+unit_tests

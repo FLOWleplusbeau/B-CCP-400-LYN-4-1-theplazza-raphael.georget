@@ -8,6 +8,9 @@
 #ifndef SHELL_HPP
     #define SHELL_HPP
     #include "../AReception.hpp"
+    #include <csignal>
+    #include <atomic>
+
 
 namespace Reception {
     class Shell : public AReception {
@@ -15,8 +18,11 @@ namespace Reception {
             Shell(int m, int n, int t);
             ~Shell() override;
             void run();
-        private:
+            static void signalHandler(int signum);
+    private:
             bool isPizzaCommand(std::string command);
+            static std::atomic<bool>    _running;
+
     };
 }
 

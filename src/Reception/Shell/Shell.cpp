@@ -8,9 +8,10 @@
 #include "Shell.hpp"
 
 namespace Reception {
-
+    std::atomic<bool> Shell::_running(true);
     Shell::Shell(int m, int n, int t) : AReception(m, n, t)
     {
+        std::signal(SIGINT, Shell::signalHandler);
     }
 
     Shell::~Shell() = default;
@@ -19,8 +20,8 @@ namespace Reception {
     {
         std::string input;
 
-        while (true) {
-            std::cout << "> ";
+        while (_running) {
+            std::cout << "> " << std::flush;
             if (!std::getline(std::cin, input)) {
                 break;
             }
@@ -34,6 +35,16 @@ namespace Reception {
             }
         }
     }
+
+    void Shell::signalHandler(int signum)
+    {
+        if (signum == SIGINT) {
+            _running = false;
+            std::cout << "Bye 👋" << std::endl;
+            exit(0);
+        }
+    }
+
 
     bool Shell::isPizzaCommand(std::string command) {
         return true;
