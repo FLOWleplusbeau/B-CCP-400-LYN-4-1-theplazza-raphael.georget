@@ -13,10 +13,13 @@
 #include <atomic>
 #include <functional>
 #include "../common/Pizza.hpp"
+#include "../common/MessageBuffer.hpp"
+
 
 class Cook {
     public:
-        Cook(size_t id, int cookMul);
+        Cook(size_t id, int cookMul, MessageBuffer &messageBuffer);
+        ~Cook();
 
         void start(std::function<std::optional<Pizza>()> getPizza);
         void stop();
@@ -26,6 +29,7 @@ class Cook {
     private:
         size_t _id;
         int _cookMul;
+        MessageBuffer &_messageBuffer;
         std::thread _thread;
         std::atomic<bool> _isBusy;
         std::atomic<bool> _isRunning;

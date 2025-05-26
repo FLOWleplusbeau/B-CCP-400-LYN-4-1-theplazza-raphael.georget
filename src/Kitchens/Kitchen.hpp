@@ -10,6 +10,7 @@
 
 #include "../common/communication/UnixSocket.hpp"
 #include "../common/communication/Poller.hpp"
+#include "../common/MessageBuffer.hpp"
 #include "CookPool.hpp"
 #include "IngredientStock.hpp"
 #include <chrono>
@@ -33,6 +34,7 @@ private:
     int _restockMs;
     std::chrono::time_point<std::chrono::steady_clock> _lastActive;
     std::chrono::time_point<std::chrono::steady_clock> _lastRestock;
+    MessageBuffer _messageBuffer;
     UnixSocket _socket;
     Poller _poller;
     IngredientStock _stock;

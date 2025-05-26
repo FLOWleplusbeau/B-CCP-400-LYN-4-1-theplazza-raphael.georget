@@ -7,11 +7,13 @@
 
 #include "Cook.hpp"
 #include <functional>
-#include <iostream>
 #include <optional>
 
-Cook::Cook(size_t id, int cookMul)
-    : _id(id), _cookMul(cookMul), _isBusy(false), _isRunning(true) {}
+Cook::Cook(size_t id, int cookMul, MessageBuffer &messageBuffer)
+    : _id(id), _cookMul(cookMul), _messageBuffer(messageBuffer),
+    _isBusy(false), _isRunning(true) {}
+
+Cook::~Cook() {}
 
 void Cook::start(std::function<std::optional<Pizza>()> getPizza) {
     _thread = std::thread([this, getPizza]() {
@@ -22,11 +24,15 @@ void Cook::start(std::function<std::optional<Pizza>()> getPizza) {
             }
             Pizza pizza = pizza_opt.value();
             _isBusy = true;
-            std::cout << "Cooking pizza: " << pizza.toString() << std::endl;
             int bakingTimeSeconds = pizza.getBaseBakingTime() * _cookMul;
-            std::cout << "Baking time: " << bakingTimeSeconds << " seconds." << std::endl;
+            std::string message = "Cook " + std::to_string(_id)
+                + " is preparing " + pizza.toString()
+                + " for " + std::to_string(bakingTimeSeconds) + " seconds.";
+            _messageBuffer.write(message);
             std::this_thread::sleep_for(std::chrono::seconds(bakingTimeSeconds));
-            std::cout << "Pizza " << pizza.toString() << " is ready!" << std::endl;
+            message = "Cook " + std::to_string(_id)
+                + " finished preparing " + pizza.toString() + ".";
+            _messageBuffer.write(message);
             _isBusy = false;
         }
     });

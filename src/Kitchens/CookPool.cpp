@@ -7,10 +7,10 @@
 
 #include "CookPool.hpp"
 
-CookPool::CookPool(size_t nbCooks, int cookMul)
+CookPool::CookPool(size_t nbCooks, int cookMul, MessageBuffer &messageBuffer)
     : _pizzaQueue(nbCooks) {
     for (size_t i = 0; i < nbCooks; ++i) {
-        auto cook = std::make_unique<Cook>(i, cookMul);
+        auto cook = std::make_unique<Cook>(i, cookMul, messageBuffer);
         cook->start([this]() {
             return _pizzaQueue.pop();
         });

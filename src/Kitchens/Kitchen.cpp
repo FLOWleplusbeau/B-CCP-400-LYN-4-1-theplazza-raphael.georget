@@ -13,7 +13,7 @@
 Kitchen::Kitchen(int cookMul, int nbCooks, int restockMs, int socketFd)
     : _cookMul(cookMul), _nbCooks(nbCooks), _restockMs(restockMs), _socket(socketFd)
     , _lastActive(std::chrono::steady_clock::now()), _lastRestock(std::chrono::steady_clock::now())
-    , _cooks(nbCooks, cookMul), _stock(), _poller()
+    , _messageBuffer(), _cooks(nbCooks, cookMul, _messageBuffer), _stock(), _poller()
 {
     _poller.registerFd(_socket.getFd());
 }
@@ -63,6 +63,14 @@ void Kitchen::communicate() {
         if (fd != _socket.getFd()) {
             continue;
         }
+        if (!_messageBuffer.hasMessages()) {
+            continue;
+        }
+        auto messages = _messageBuffer.read();
+        for (auto &message : messages) {
+            message += "\n";
+            _socket.send(std::vector<uint8_t>(message.begin(), message.end()));
+        }
     }
 }
 
@@ -87,10 +95,10 @@ void Kitchen::handleCommand(std::vector<uint8_t> &buffer) {
         }
         type = std::stoi(typeStr);
         size = std::stoi(sizeStr);
-        if (type < 1 || type > 4 || size < 1 || size > 5) {
-            std::cerr << "Invalid pizza type or size: " << typeStr << " " << sizeStr << std::endl;
-            return;
-        }
+        // if (type < 1 || type > 4 || size < 1 || size > 5) {
+        //     std::cerr << "Invalid pizza type or size: " << typeStr << " " << sizeStr << std::endl;
+        //     return;
+        // }
         Pizza pizza = Pizza(static_cast<PizzaType>(type), static_cast<PizzaSize>(size));
         if (!_cooks.submit(pizza)) {
             // Handle queue full
