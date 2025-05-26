@@ -6,20 +6,28 @@
 */
 
 #include "Cook.hpp"
+#include <functional>
+#include <iostream>
+#include <optional>
 
-Cook::Cook(size_t id) : _id(id), _isBusy(false), _isRunning(true) {}
+Cook::Cook(size_t id, int cookMul)
+    : _id(id), _cookMul(cookMul), _isBusy(false), _isRunning(true) {}
 
-void Cook::start(std::function<std::function<void()>()> getTask) {
-    _thread = std::thread([this, getTask]() {
+void Cook::start(std::function<std::optional<Pizza>()> getPizza) {
+    _thread = std::thread([this, getPizza]() {
         while (_isRunning) {
-            auto task = getTask();
-            if (task) {
-                _isBusy = true;
-                task();
-                _isBusy = false;
-            } else {
-                _isRunning = false;
+            std::optional<Pizza> pizza_opt = getPizza();
+            if (!pizza_opt.has_value()) {
+                continue;
             }
+            Pizza pizza = pizza_opt.value();
+            _isBusy = true;
+            std::cout << "Cooking pizza: " << pizza.toString() << std::endl;
+            int bakingTimeSeconds = pizza.getBaseBakingTime() * _cookMul;
+            std::cout << "Baking time: " << bakingTimeSeconds << " seconds." << std::endl;
+            std::this_thread::sleep_for(std::chrono::seconds(bakingTimeSeconds));
+            std::cout << "Pizza " << pizza.toString() << " is ready!" << std::endl;
+            _isBusy = false;
         }
     });
 }

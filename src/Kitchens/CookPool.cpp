@@ -8,9 +8,9 @@
 #include "CookPool.hpp"
 
 CookPool::CookPool(size_t nbCooks, int cookMul)
-    : _pizzaQueue(nbCooks, cookMul) {
+    : _pizzaQueue(nbCooks) {
     for (size_t i = 0; i < nbCooks; ++i) {
-        auto cook = std::make_unique<Cook>(i);
+        auto cook = std::make_unique<Cook>(i, cookMul);
         cook->start([this]() {
             return _pizzaQueue.pop();
         });

@@ -8,21 +8,24 @@
 #ifndef WORKER_THREAD_HPP_
     #define WORKER_THREAD_HPP_
 
+#include <optional>
 #include <thread>
 #include <atomic>
 #include <functional>
+#include "../common/Pizza.hpp"
 
 class Cook {
     public:
-        Cook(size_t id);
+        Cook(size_t id, int cookMul);
 
-        void start(std::function<std::function<void()>()> getTask);
+        void start(std::function<std::optional<Pizza>()> getPizza);
         void stop();
         bool isBusy() const;
         size_t getId() const;
 
     private:
         size_t _id;
+        int _cookMul;
         std::thread _thread;
         std::atomic<bool> _isBusy;
         std::atomic<bool> _isRunning;

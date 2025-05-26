@@ -6,12 +6,9 @@
 */
 
 #include "PizzaQueue.hpp"
-#include <thread>
-#include <iostream>
-#include <chrono>
+#include <optional>
 
-
-PizzaQueue::PizzaQueue(size_t maxSize, int cookMul) : _maxSize(maxSize), _cookMul(cookMul), _shutdown(false) {}
+PizzaQueue::PizzaQueue(size_t maxSize) : _maxSize(maxSize), _shutdown(false) {}
 
 bool PizzaQueue::push(Pizza pizza) {
     std::unique_lock<std::mutex> lock(_mutex);
@@ -22,30 +19,19 @@ bool PizzaQueue::push(Pizza pizza) {
     return true;
 }
 
-std::function<void()> PizzaQueue::pop() {
+std::optional<Pizza> PizzaQueue::pop() {
     std::unique_lock<std::mutex> lock(_mutex);
     
     // Wait until there's a pizza in the queue or shutdown is requested
     _cv.wait(lock, [this] { return !_queue.empty() || _shutdown; });
     
-    // Return nullptr if shutting down or queue is empty
     if (_shutdown || _queue.empty())
-        return nullptr;
+        return std::nullopt;
 
     // Get the next pizza to cook
     Pizza pizza = _queue.front();
     _queue.pop();
-    
-    int cookingMultiplier = _cookMul;
-    
-    // Return a lambda function that will cook the pizza
-    return [pizza, cookingMultiplier]() -> void {
-        std::cout << "Cooking pizza: " << pizza.toString() << std::endl;
-        int bakingTimeSeconds = pizza.getBaseBakingTime() * cookingMultiplier;
-        std::cout << "Baking time: " << bakingTimeSeconds << " seconds." << std::endl;
-        std::this_thread::sleep_for(std::chrono::seconds(bakingTimeSeconds));
-        std::cout << "Pizza " << pizza.toString() << " is ready!" << std::endl;
-    };
+    return pizza;
 }
 
 void PizzaQueue::shutdown() {
