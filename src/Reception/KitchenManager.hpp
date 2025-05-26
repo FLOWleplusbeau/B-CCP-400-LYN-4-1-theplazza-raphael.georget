@@ -70,7 +70,7 @@ class KitchenManager {
             // }
             KitchenProcess &process = createKitchen();
             process.sendPizza(pizza);
-            _logger.log("Pizza dispatched to kitchen " + std::to_string(process.getPid()) + ".");
+            _logger.log("Pizza " + pizza.toString() + " dispatched to kitchen " + std::to_string(process.getPid()) + ".");
         }
     
         void waitAll() {

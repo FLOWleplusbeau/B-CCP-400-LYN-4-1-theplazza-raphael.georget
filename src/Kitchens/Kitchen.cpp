@@ -86,7 +86,6 @@ void Kitchen::handleCommand(std::vector<uint8_t> &buffer) {
         std::string status = getStatus();
         _socket.send(std::vector<uint8_t>(status.begin(), status.end()));
     } else if (firstWord == "ORDER") {
-        std::cout << "Received order: " << data << std::endl;
         std::string typeStr, sizeStr;
         int type, size;
         iss >> typeStr >> sizeStr;
