@@ -21,6 +21,7 @@ public:
     
     void addConnection(std::unique_ptr<Connection> connection);
     void poll(int timeout = 0);
+    void processEvents() { handleRead(); handleWrite(); }
     void removeConnection(int fd);
     void handleRead();
     void handleWrite();

@@ -46,6 +46,7 @@ class Pizza {
         std::vector<std::string> getIngredients() const;
         std::string getTypeName() const;
         std::string getSizeName() const;
+        std::string getOrderString() const;
         std::string toString() const;
     private:
         uint8_t data;

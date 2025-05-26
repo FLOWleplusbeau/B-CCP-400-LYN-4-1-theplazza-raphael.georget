@@ -64,6 +64,12 @@ std::string Pizza::getSizeName() const {
     return "Unknown";
 }
 
+std::string Pizza::getOrderString() const {
+    return "ORDER "
+        + std::to_string(static_cast<int>(getType()))
+        + " " + std::to_string(static_cast<int>(getSize()));
+}
+
 std::string Pizza::toString() const {
     return getTypeName() + " (" + getSizeName() + ")";
 }

@@ -30,6 +30,7 @@ add_executable(plazza ${SRC_DIR}/main.cpp
         ${SRC_DIR}/common/Logger.cpp
         ${SRC_DIR}/common/Ingredient.cpp
         ${SRC_DIR}/Kitchens/PizzaQueue.cpp
+        ${SRC_DIR}/Reception/KitchenManager.cpp
 )
 
 # ============================

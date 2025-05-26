@@ -7,15 +7,40 @@
 
 #include "KitchenConnection.hpp"
 #include <iostream>
-#include <sstream>
+#include <sys/wait.h>
+#include <signal.h>
+#include <unistd.h>
+
 
 KitchenConnection::KitchenConnection(std::unique_ptr<ISocket> socket, int pid, Logger &logger)
-    : _logger(logger), _pid(pid), Connection(std::move(socket))
+    : Connection(std::move(socket)), _pid(pid), _logger(logger)
 {
 }
 
 KitchenConnection::~KitchenConnection()
 {
+    if (isAlive()) {
+        kill(_pid, SIGTERM);
+        wait();
+    }
+}
+
+bool KitchenConnection::isAlive() const
+{
+    int status;
+    pid_t result = waitpid(_pid, &status, WNOHANG);
+    return result == 0; // Process still running
+}
+
+void KitchenConnection::wait() const
+{
+    int status;
+    waitpid(_pid, &status, 0);
+}
+
+void KitchenConnection::sendPizza(const Pizza &pizza)
+{
+    _outgoingBuffer.write(pizza.getOrderString());
 }
 
 void KitchenConnection::onRead()
@@ -23,7 +48,7 @@ void KitchenConnection::onRead()
     std::vector<uint8_t> buffer(1024);
     ssize_t size = _socket->recv(buffer);
     if (size < 0) {
-        std::cerr  << "Error reading from socket" << std::endl;
+        std::cerr << "Error reading from socket" << std::endl;
         _alive = false;
         return;
     }
@@ -32,24 +57,37 @@ void KitchenConnection::onRead()
         _alive = false;
         return;
     }
+    
     buffer.resize(size);
-    std::string message(buffer.begin(), buffer.end());
-    std::stringstream ss(message);
-    std::string line;
-    while (std::getline(ss, line, '\n')) {
-        if (!line.empty()) {
-            _logger.log("Kitchen " + std::to_string(_pid) + " : " + line);
+    std::string data(buffer.begin(), buffer.end());
+    
+    _partialMessage += data;
+    
+    size_t pos = 0;
+    while ((pos = _partialMessage.find('\n')) != std::string::npos) {
+        std::string message = _partialMessage.substr(0, pos);
+        if (!message.empty()) {
+            _logger.log(message);
         }
+        _partialMessage.erase(0, pos + 1);
     }
-    return; // Early return as we're handling logging in the loop
-    _logger.log("Kitchen " + std::to_string(_pid) + " : " + message);
 }
 
 void KitchenConnection::onWrite()
 {
+    if (_outgoingBuffer.hasMessages()) {
+        auto messages = _outgoingBuffer.read();
+        for (const auto &message : messages) {
+            std::vector<uint8_t> buffer(message.begin(), message.end());
+            _socket->send(buffer);
+        }
+    }
 }
 
 void KitchenConnection::onClose()
 {
     _logger.log("Kitchen " + std::to_string(_pid) + " closed.");
+    if (isAlive()) {
+        kill(_pid, SIGTERM);
+    }
 }
