@@ -14,7 +14,7 @@
 #include <unistd.h>
 #include <stdexcept>
 #include "KitchenConnection.hpp"
-#include "../common/communication/ConnectionHandler.hpp"
+#include "KitchenConnectionHandler.hpp"
 #include "../common/Logger.hpp"
 #include "../common/Pizza.hpp"
 
@@ -34,11 +34,10 @@ public:
 private:
     int createKitchen();
     int findAvailableKitchen();
-    
     int _cookMul;
     int _nbCooks;
     int _restockMs;
-    ConnectionHandler _connectionHandler;
+    KitchenConnectionHandler _connectionHandler;
     Logger &_logger;
 };
 
