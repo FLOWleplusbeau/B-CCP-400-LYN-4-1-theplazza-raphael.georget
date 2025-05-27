@@ -8,20 +8,20 @@
 #ifndef MESSAGEBUFFER_HPP_
 #define MESSAGEBUFFER_HPP_
 
+#include <cstdint>
 #include <vector>
-#include <string>
 #include <mutex>
 
 class MessageBuffer {
     public:
-        void write(const std::string &message) {
+        void write(const std::vector<uint8_t> &message) {
             std::lock_guard<std::mutex> lock(_mutex);
             _buffer.push_back(message);
         }
 
-        std::vector<std::string> read() {
+        std::vector<std::vector<uint8_t>> read() {
             std::lock_guard<std::mutex> lock(_mutex);
-            std::vector<std::string> message = _buffer;
+            std::vector<std::vector<uint8_t>> message = _buffer;
             _buffer.clear();
             return message;
         }
@@ -31,7 +31,7 @@ class MessageBuffer {
             return !_buffer.empty();
         }
     private:
-        std::vector<std::string> _buffer;
+        std::vector<std::vector<uint8_t>> _buffer;
         std::mutex _mutex;
 };
 

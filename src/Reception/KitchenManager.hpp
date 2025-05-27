@@ -29,21 +29,15 @@ public:
         if (_cookMul <= 0 || _nbCooks <= 0 || _restockMs <= 0)
             throw std::invalid_argument("Invalid arguments");
     }
-    
-    ~KitchenManager() = default;
-
-    // Main operations
+    ~KitchenManager() {};
     void dispatchPizza(const Pizza &pizza);
     void update();
-    
-    // Kitchen management
     size_t getKitchenCount() const;
-    // void closeInactiveKitchens();
     void waitAll();
 
 private:
-    KitchenConnection &createKitchen();
-    KitchenConnection *findAvailableKitchen();
+    int createKitchen();
+    int findAvailableKitchen();
     
     int _cookMul;
     int _nbCooks;

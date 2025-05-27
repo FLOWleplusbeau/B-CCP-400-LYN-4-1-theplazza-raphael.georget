@@ -6,8 +6,10 @@
 */
 
 #include "Cook.hpp"
+#include <cstdint>
 #include <functional>
 #include <optional>
+#include <vector>
 
 Cook::Cook(size_t id, int cookMul, MessageBuffer &messageBuffer)
     : _id(id), _cookMul(cookMul), _messageBuffer(messageBuffer),
@@ -28,11 +30,13 @@ void Cook::start(std::function<std::optional<Pizza>()> getPizza) {
             std::string message = "Cook " + std::to_string(_id)
                 + " is preparing " + pizza.toString()
                 + " for " + std::to_string(bakingTimeSeconds) + " seconds.";
-            _messageBuffer.write(message);
+            std::vector<uint8_t> data(message.begin(), message.end());
+            _messageBuffer.write(data);
             std::this_thread::sleep_for(std::chrono::seconds(bakingTimeSeconds));
             message = "Cook " + std::to_string(_id)
                 + " finished preparing " + pizza.toString() + ".";
-            _messageBuffer.write(message);
+            std::vector<uint8_t> data2(message.begin(), message.end());
+            _messageBuffer.write(data2);
             _isBusy = false;
         }
     });

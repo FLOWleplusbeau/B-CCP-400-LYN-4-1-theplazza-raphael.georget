@@ -8,13 +8,14 @@
 #include "ConnectionHandler.hpp"
 #include <vector>
 
-void ConnectionHandler::addConnection(std::unique_ptr<Connection> connection) {
+int ConnectionHandler::addConnection(std::unique_ptr<Connection> connection) {
     if (!connection)
-        return;
+        return -1;
     
     int fd = connection->getSocket().getFd();
     _connections[fd] = std::move(connection);
     _poller.registerFd(fd);
+    return fd;
 }
 
 void ConnectionHandler::poll(int timeout) {
@@ -28,6 +29,15 @@ void ConnectionHandler::removeConnection(int fd) {
         _connections.erase(it);
         _poller.unregisterFd(fd);
     }
+}
+
+bool ConnectionHandler::sendBuffer(int fd, const std::vector<uint8_t>& data) {
+    auto it = _connections.find(fd);
+    if (it != _connections.end()) {
+        it->second->sendBuffer(data);
+        return true;
+    }
+    return false;
 }
 
 void ConnectionHandler::handleRead() {

@@ -11,7 +11,6 @@
 #include "../common/communication/Connection.hpp"
 #include "../common/Pizza.hpp"
 #include "../common/Logger.hpp"
-#include "../common/MessageBuffer.hpp"
 #include <sys/wait.h>
 #include <memory>
 
@@ -36,8 +35,6 @@ public:
 private:
     int _pid;
     Logger &_logger;
-    MessageBuffer _incomingBuffer;
-    MessageBuffer _outgoingBuffer;
     std::string _partialMessage;
 };
 

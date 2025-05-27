@@ -41,7 +41,9 @@ void KitchenConnection::wait() const
 
 void KitchenConnection::sendPizza(const Pizza &pizza)
 {
-    _outgoingBuffer.write(pizza.getOrderString());
+    std::string message = pizza.getOrderString();
+    std::vector<uint8_t> data(message.begin(), message.end());
+    _outgoingBuffer.write(data);
 }
 
 void KitchenConnection::onRead()

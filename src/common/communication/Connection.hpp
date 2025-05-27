@@ -10,6 +10,7 @@
 
 #include "ISocket.hpp"
 #include <memory>
+#include "../MessageBuffer.hpp"
 
 class Connection {
 public:
@@ -21,6 +22,10 @@ public:
     virtual void onRead() = 0;
     virtual void onWrite() = 0;
     virtual void onClose() = 0;
+
+    void sendBuffer(const std::vector<uint8_t>& data) {
+        _outgoingBuffer.write(data);
+    }
     
     ISocket& getSocket() const {
         return *_socket;
@@ -37,6 +42,8 @@ public:
 protected:
     std::unique_ptr<ISocket> _socket;
     bool _alive = true;
+    MessageBuffer _incomingBuffer;
+    MessageBuffer _outgoingBuffer;
 };
 
 #endif /* !CONNECTION_HPP_ */

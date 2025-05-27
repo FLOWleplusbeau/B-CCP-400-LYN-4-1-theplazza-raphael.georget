@@ -7,6 +7,7 @@
 
 #include "Kitchen.hpp"
 #include <sstream>
+#include <string>
 
 
 Kitchen::Kitchen(int cookMul, int nbCooks, int restockMs, int socketFd)
@@ -63,8 +64,9 @@ void Kitchen::communicate() {
         }
         auto messages = _messageBuffer.read();
         for (auto &message : messages) {
-            message += "\n";
-            _socket.send(std::vector<uint8_t>(message.begin(), message.end()));
+            std::string messageStr(message.begin(), message.end());
+            messageStr += "\n";
+            _socket.send(std::vector<uint8_t>(messageStr.begin(), messageStr.end()));
         }
     }
 }

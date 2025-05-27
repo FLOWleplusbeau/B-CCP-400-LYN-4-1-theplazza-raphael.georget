@@ -9,14 +9,13 @@
 
 void KitchenManager::dispatchPizza(const Pizza &pizza)
 {
-    KitchenConnection *kitchen = nullptr;
+    int kitchenFd = -1;
     
-    if (!kitchen) {
-        kitchen = &createKitchen();
-    }
-    
-    kitchen->sendPizza(pizza);
-    _logger.log("Pizza " + pizza.toString() + " dispatched to kitchen " + std::to_string(kitchen->getPid()) + ".");
+    kitchenFd = createKitchen();
+    std::string message = pizza.getOrderString();
+    std::vector<uint8_t> data(message.begin(), message.end());
+    _connectionHandler.sendBuffer(kitchenFd, data);
+    _logger.log("Pizza " + pizza.toString() + " dispatched to kitchen " + std::to_string(kitchenFd) + ".");
 }
 
 void KitchenManager::update()
@@ -32,7 +31,7 @@ size_t KitchenManager::getKitchenCount() const
     return _connectionHandler.getConnections().size();
 }
 
-KitchenConnection &KitchenManager::createKitchen()
+int KitchenManager::createKitchen()
 {
     int fds[2];
     if (socketpair(AF_UNIX, SOCK_STREAM, 0, fds) < 0)
@@ -40,14 +39,16 @@ KitchenConnection &KitchenManager::createKitchen()
         
     pid_t pid = fork();
     if (pid == 0) {
-        // Child process - run the kitchen
         close(fds[0]);
+
+        // Child process - run the kitchen
         Kitchen kitchen(_cookMul, _nbCooks, _restockMs, fds[1]);
         kitchen.run();
         exit(0);
     } else if (pid > 0) {
-        // Parent process - create connection
         close(fds[1]);
+
+        // Parent process - create connection
         auto kitchen = std::make_unique<KitchenConnection>(
             std::make_unique<UnixSocket>(fds[0]), 
             pid, 
@@ -55,9 +56,7 @@ KitchenConnection &KitchenManager::createKitchen()
         );
         _logger.log("Kitchen " + std::to_string(pid) + " opened.");
         
-        KitchenConnection &ref = *kitchen;
-        _connectionHandler.addConnection(std::move(kitchen));
-        return ref;
+        return _connectionHandler.addConnection(std::move(kitchen));
     } else {
         close(fds[0]);
         close(fds[1]);
@@ -65,18 +64,15 @@ KitchenConnection &KitchenManager::createKitchen()
     }
 }
 
-KitchenConnection *KitchenManager::findAvailableKitchen()
+int KitchenManager::findAvailableKitchen()
 {
     auto& connections = _connectionHandler.getConnections();
     for (const auto& pair : connections) {
-        auto kitchenConn = dynamic_cast<KitchenConnection*>(pair.second.get());
-        if (kitchenConn && kitchenConn->isAlive()) {
-            // Check if kitchen has capacity (you can enhance this)
-            // For now, return the first alive kitchen
-            return kitchenConn;
+        if (pair.second && pair.second->isAlive()) {
+            return pair.first;
         }
     }
-    return nullptr;
+    return -1;
 }
 
 void KitchenManager::waitAll()
