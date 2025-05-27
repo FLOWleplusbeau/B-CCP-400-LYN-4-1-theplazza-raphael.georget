@@ -33,7 +33,7 @@ void Cook::start(std::function<std::optional<Pizza>()> getPizza) {
             std::vector<uint8_t> data(message.begin(), message.end());
             _messageBuffer.write(data);
             std::this_thread::sleep_for(std::chrono::seconds(bakingTimeSeconds));
-            message = "Cook " + std::to_string(_id)
+            message = "FINISHED Cook " + std::to_string(_id)
                 + " finished preparing " + pizza.toString() + ".";
             std::vector<uint8_t> data2(message.begin(), message.end());
             _messageBuffer.write(data2);

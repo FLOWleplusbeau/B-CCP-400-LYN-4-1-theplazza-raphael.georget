@@ -8,7 +8,6 @@
 #ifndef KITCHENMANAGER_HPP_
 #define KITCHENMANAGER_HPP_
 
-#include <memory>
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <sys/wait.h>
@@ -19,8 +18,7 @@
 #include <map>
 #include "../Kitchens/Kitchen.hpp"
 #include "KitchenConnection.hpp"
-#include "../common/communication/ConnectionHandler.hpp"
-#include "../common/communication/UnixSocket.hpp"
+#include "KitchenConnectionHandler.hpp"
 #include "../common/Logger.hpp"
 #include "../common/Pizza.hpp"
 
@@ -49,7 +47,7 @@ class KitchenManager {
         int _cookMul;
         int _nbCooks;
         int _restockMs;
-        ConnectionHandler _connectionHandler;
+        KitchenConnectionHandler _connectionHandler;
         Logger &_logger;
         std::map<int, StatusCallback> _statusCallbacks;
         int _nextCallbackId;
