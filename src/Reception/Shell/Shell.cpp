@@ -28,7 +28,7 @@ namespace Reception {
 
     void Shell::run() {
         std::string input;
-        std::cout << "Pizza ordering system started. Type 'exit' to quit.\n";
+        std::cout << "\033[1;36mPizza ordering system started 🍕 Type 'exit' to quit.\033[0m\n";
         printPrompt();
         while (std::getline(std::cin, input)) {
             if (input == "exit" || input == "quit") {
@@ -43,17 +43,17 @@ namespace Reception {
                     }
                 } catch (const std::exception& e) {
                     clearLine();
-                    std::cerr << "Error: " << e.what() << std::endl;
+                    std::cerr << "\033[1;31m❌ Error: " << e.what() << "\033[0m" << std::endl;
                 }
             }
             printPrompt();
         }
-        std::cout << "Shutting down...\n";
+        std::cout << "\033[1;33mShutting down... 🔄\033[0m\n";
         _kitchenManager.waitAll();
     }
 
     void Shell::printPrompt() {
-        std::cout << "> " << std::flush;
+        std::cout << "\033[1;32m🍕 > \033[0m" << std::flush;
     }
 
     void Shell::clearLine() {
@@ -62,14 +62,14 @@ namespace Reception {
 
     void Shell::displayStatusMessage(const std::string& message) {
         std::cout << "\r\033[K";
-        std::cout << message << std::endl;
+        std::cout << "\033[1;34m📊 " << message << "\033[0m" << std::endl;
         printPrompt();
     }
 
     void Shell::signalHandler(int signum) {
         if (signum == SIGINT) {
             _running = false;
-            std::cout << "\nBye 👋" << std::endl;
+            std::cout << "\n\033[1;33mBye 👋\033[0m" << std::endl;
             exit(0);
         }
     }
@@ -81,10 +81,11 @@ namespace Reception {
     void Shell::displayStatus() {
         size_t kitchenCount = _kitchenManager.getKitchenCount();
         if (kitchenCount == 0) {
-            displayStatusMessage("No active kitchens.");
+            displayStatusMessage("\033[1;33mNo active kitchens 😴\033[0m");
             return;
         }
-        displayStatusMessage("Status: " + std::to_string(kitchenCount) + " active kitchen(s)");
+        displayStatusMessage("\033[1;32m✅ Status: " + std::to_string(kitchenCount) + " active kitchen" +
+            (kitchenCount > 1 ? "s" : "") + " 👨‍🍳\033[0m");
         _kitchenManager.sendStatusRequest();
     }
 }

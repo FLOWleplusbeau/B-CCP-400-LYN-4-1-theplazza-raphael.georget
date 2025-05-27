@@ -20,10 +20,20 @@ void KitchenManager::dispatchPizza(const Pizza &pizza)
 
 void KitchenManager::update()
 {
+    size_t beforeCount = _connectionHandler.getConnections().size();
     _connectionHandler.poll(0);
     _connectionHandler.handleRead();
     _connectionHandler.handleWrite();
     _connectionHandler.cleanDeadConnections();
+    size_t afterCount = _connectionHandler.getConnections().size();
+
+    if (beforeCount > 0 && afterCount == 0) {
+        notifyStatusCallbacks("\033[1;33mAll kitchens have closed 🏁\033[0m");
+    } else if (beforeCount > afterCount && beforeCount > 0) {
+        std::string message = "\033[1;36mKitchen closed. " +
+            std::to_string(afterCount) + " active kitchen" + (afterCount > 1 ? "s" : "") + " remaining 🔄\033[0m";
+        notifyStatusCallbacks(message);
+    }
 }
 
 size_t KitchenManager::getKitchenCount() const
@@ -78,6 +88,9 @@ void KitchenManager::waitAll()
         if (kitchenConn && kitchenConn->isAlive()) {
             kitchenConn->wait();
         }
+    }
+    if (connections.empty()) {
+        notifyStatusCallbacks("All kitchens have closed.");
     }
 }
 
