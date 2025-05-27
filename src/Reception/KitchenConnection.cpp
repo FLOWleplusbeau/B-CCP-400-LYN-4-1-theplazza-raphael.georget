@@ -7,6 +7,7 @@
 
 #include "KitchenConnection.hpp"
 #include <iostream>
+#include <string>
 #include <sys/wait.h>
 #include <signal.h>
 #include <unistd.h>
@@ -67,7 +68,7 @@ void KitchenConnection::onRead()
     while ((pos = _partialMessage.find('\n')) != std::string::npos) {
         std::string message = _partialMessage.substr(0, pos);
         if (!message.empty()) {
-            _logger.log(message);
+            _logger.log("Kitchen " + std::to_string(_pid) + ": " + message);
         }
         _partialMessage.erase(0, pos + 1);
     }
