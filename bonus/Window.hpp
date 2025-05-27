@@ -1,3 +1,10 @@
+/*
+** EPITECH PROJECT, 2025
+** The Plaza
+** File description:
+** Window
+*/
+
 #ifndef WINDOW_HPP
 #define WINDOW_HPP
 #ifdef __APPLE__
@@ -9,8 +16,15 @@
 #include "../src/common/Pizza.hpp"
 #include <map>
 #include <sstream>
+#include <vector>
 
 namespace gui {
+    struct Button {
+        sf::RectangleShape shape;
+        sf::Text text;
+        bool selected;
+    };
+
     class Window : public Reception::AReception {
     public:
         Window(int m, int n, int t);
@@ -19,7 +33,7 @@ namespace gui {
 
     private:
         void initGUI();
-        void updateSliderText();
+        void updateButtonStates();
         void handleEvents();
         void handleSubmitButton();
         void draw();
@@ -28,12 +42,12 @@ namespace gui {
         sf::RenderWindow                    _win;
         sf::Font                            _font;
         // *********** GUI elements ***************
-        sf::RectangleShape                  _pizzaSlider;
-        sf::Text                            _pizzaText;
+        sf::Text                            _pizzaTypeTitle;
+        std::vector<Button>                 _pizzaButtons;
         PizzaType                           _currentPizza;
         std::map<PizzaType, std::string>    _pizzaTypes;
-        sf::RectangleShape                  _sizeSlider;
-        sf::Text                            _sizeText;
+        sf::Text                            _sizeTitle;
+        std::vector<Button>                 _sizeButtons;
         PizzaSize                           _currentSize;
         std::map<PizzaSize, std::string>    _pizzaSizes;
         sf::RectangleShape                  _quantityBox;
