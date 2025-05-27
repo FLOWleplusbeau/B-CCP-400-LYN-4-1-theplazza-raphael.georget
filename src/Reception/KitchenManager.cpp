@@ -6,6 +6,8 @@
 */
 
 #include "KitchenManager.hpp"
+#include "KitchenConnection.hpp"
+#include "../Kitchens/Kitchen.hpp"
 
 void KitchenManager::dispatchPizza(const Pizza &pizza)
 {
@@ -51,7 +53,8 @@ int KitchenManager::createKitchen()
         // Parent process - create connection
         auto kitchen = std::make_unique<KitchenConnection>(
             std::make_unique<UnixSocket>(fds[0]), 
-            pid, 
+            pid,
+            _nbCooks * 2,
             _logger
         );
         _logger.log("Kitchen " + std::to_string(pid) + " opened.");

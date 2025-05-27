@@ -12,6 +12,7 @@
     #include <atomic>
     #include <string>
     #include "../common/Logger.hpp"
+    #include <thread>
 
 namespace Reception {
     class AReception : public IReception {

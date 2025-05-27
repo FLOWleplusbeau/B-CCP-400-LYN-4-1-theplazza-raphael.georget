@@ -13,8 +13,8 @@
 #include <unistd.h>
 
 
-KitchenConnection::KitchenConnection(std::unique_ptr<ISocket> socket, int pid, Logger &logger)
-    : Connection(std::move(socket)), _pid(pid), _logger(logger)
+KitchenConnection::KitchenConnection(std::unique_ptr<ISocket> socket, int pid, int availability, Logger &logger)
+    : Connection(std::move(socket)), _pid(pid), _availability(availability), _logger(logger)
 {
 }
 
@@ -44,6 +44,7 @@ void KitchenConnection::sendPizza(const Pizza &pizza)
     std::string message = pizza.getOrderString();
     std::vector<uint8_t> data(message.begin(), message.end());
     _outgoingBuffer.write(data);
+    _availability -= 1;
 }
 
 void KitchenConnection::onRead()
@@ -69,7 +70,11 @@ void KitchenConnection::onRead()
     size_t pos = 0;
     while ((pos = _partialMessage.find('\n')) != std::string::npos) {
         std::string message = _partialMessage.substr(0, pos);
-        if (!message.empty()) {
+        std::string firstWord = message.substr(0, message.find(' '));
+        if (firstWord == "FINISHED") {
+            _availability += 1;
+            _logger.log("Kitchen " + std::to_string(_pid) + ": " + message);
+        } else {
             _logger.log("Kitchen " + std::to_string(_pid) + ": " + message);
         }
         _partialMessage.erase(0, pos + 1);

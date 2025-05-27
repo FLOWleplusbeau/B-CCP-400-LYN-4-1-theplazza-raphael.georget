@@ -16,7 +16,7 @@
 
 class KitchenConnection : public Connection {
 public:
-    KitchenConnection(std::unique_ptr<ISocket> socket, int pid, Logger &logger);
+    KitchenConnection(std::unique_ptr<ISocket> socket, int pid, int availability, Logger &logger);
     ~KitchenConnection() override;
 
     // Process management
@@ -34,6 +34,7 @@ public:
 
 private:
     int _pid;
+    int _availability;
     Logger &_logger;
     std::string _partialMessage;
 };

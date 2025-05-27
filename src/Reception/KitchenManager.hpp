@@ -8,17 +8,13 @@
 #ifndef KITCHENMANAGER_HPP_
 #define KITCHENMANAGER_HPP_
 
-#include <memory>
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
 #include <stdexcept>
-#include <vector>
-#include "../Kitchens/Kitchen.hpp"
 #include "KitchenConnection.hpp"
 #include "../common/communication/ConnectionHandler.hpp"
-#include "../common/communication/UnixSocket.hpp"
 #include "../common/Logger.hpp"
 #include "../common/Pizza.hpp"
 
