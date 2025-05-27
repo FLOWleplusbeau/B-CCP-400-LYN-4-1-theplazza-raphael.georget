@@ -18,10 +18,15 @@ namespace Reception {
             ~Shell() override;
             void run();
             static void signalHandler(int signum);
-    private:
+        private:
             bool isPizzaCommand(std::string command);
-            static std::atomic<bool>    _running;
-
+            void displayStatus();
+            void printPrompt();
+            void clearLine();
+            void displayStatusMessage(const std::string& message);
+        private:
+            static std::atomic<bool> _running;
+            int _statusCallbackId;
     };
 }
 
