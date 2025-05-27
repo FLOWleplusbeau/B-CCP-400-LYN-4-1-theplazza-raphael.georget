@@ -25,6 +25,7 @@ public:
     void removeConnection(int fd);
     void handleRead();
     void handleWrite();
+    void cleanDeadConnections();
     void broadcast(const std::vector<uint8_t>& data);
     const std::unordered_map<int, std::unique_ptr<Connection>>& getConnections() const;
 

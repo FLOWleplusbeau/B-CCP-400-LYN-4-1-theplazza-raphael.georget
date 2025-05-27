@@ -38,7 +38,7 @@ public:
     
     // Kitchen management
     size_t getKitchenCount() const;
-    void closeInactiveKitchens();
+    // void closeInactiveKitchens();
     void waitAll();
 
 private:

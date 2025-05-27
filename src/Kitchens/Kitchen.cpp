@@ -6,7 +6,6 @@
 */
 
 #include "Kitchen.hpp"
-#include <iostream>
 #include <sstream>
 
 
@@ -22,12 +21,8 @@ void Kitchen::run() {
     while (_lastActive + std::chrono::seconds(5) > std::chrono::steady_clock::now()) {
         communicate();
         if (_lastRestock + std::chrono::milliseconds(_restockMs) < std::chrono::steady_clock::now()) {
-            // _stock.restock();
-            // _lastRestock = std::chrono::steady_clock::now();
-            // _cooks.submit(Pizza(PizzaType::Regina, PizzaSize::S));
-            // _cooks.submit(Pizza(PizzaType::Margarita, PizzaSize::M));
-            // _cooks.submit(Pizza(PizzaType::Americana, PizzaSize::L));
-            // std::cout << getStatus() << std::endl;
+            _stock.restock();
+            _lastRestock = std::chrono::steady_clock::now();
         }
         if (_cooks.getBusyCount() > 0) {
             _lastActive = std::chrono::steady_clock::now();
@@ -102,10 +97,6 @@ void Kitchen::handleCommand(std::vector<uint8_t> &buffer) {
             }
             type = std::stoi(typeStr);
             size = std::stoi(sizeStr);
-            // if (type < 1 || type > 4 || size < 1 || size > 5) {
-            //     std::cerr << "Invalid pizza type or size: " << typeStr << " " << sizeStr << std::endl;
-            //     continue;
-            // }
             Pizza pizza = Pizza(static_cast<PizzaType>(type), static_cast<PizzaSize>(size));
             if (!_cooks.submit(pizza)) {
                 // Handle queue full

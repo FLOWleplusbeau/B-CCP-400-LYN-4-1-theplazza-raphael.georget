@@ -24,30 +24,12 @@ void KitchenManager::update()
     _connectionHandler.poll(0);
     _connectionHandler.handleRead();
     _connectionHandler.handleWrite();
-    closeInactiveKitchens();
+    _connectionHandler.cleanDeadConnections();
 }
 
 size_t KitchenManager::getKitchenCount() const
 {
     return _connectionHandler.getConnections().size();
-}
-
-void KitchenManager::closeInactiveKitchens()
-{
-    auto& connections = _connectionHandler.getConnections();
-    std::vector<int> toRemove;
-    
-    for (const auto& pair : connections) {
-        auto kitchenConn = dynamic_cast<KitchenConnection*>(pair.second.get());
-        if (kitchenConn && !kitchenConn->isAlive()) {
-            _logger.log("Removing dead kitchen " + std::to_string(kitchenConn->getPid()));
-            toRemove.push_back(pair.first);
-        }
-    }
-    
-    for (int fd : toRemove) {
-        _connectionHandler.removeConnection(fd);
-    }
 }
 
 KitchenConnection &KitchenManager::createKitchen()

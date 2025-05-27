@@ -6,6 +6,7 @@
 */
 
 #include "ConnectionHandler.hpp"
+#include <vector>
 
 void ConnectionHandler::addConnection(std::unique_ptr<Connection> connection) {
     if (!connection)
@@ -33,9 +34,6 @@ void ConnectionHandler::handleRead() {
     std::vector<int> readyFds = _poller.getReadyReadFds();
     for (int fd : readyFds) {
         _connections[fd]->onRead();  
-        if (!_connections[fd]->isAlive()) {
-            removeConnection(fd);
-        }
     }
 }
 
@@ -43,8 +41,17 @@ void ConnectionHandler::handleWrite() {
     std::vector<int> readyFds = _poller.getReadyWriteFds();
     for (int fd : readyFds) {
         _connections[fd]->onWrite();
-        if (!_connections[fd]->isAlive()) {
-            removeConnection(fd);
+    }
+}
+
+void ConnectionHandler::cleanDeadConnections() {
+    for (auto it = _connections.begin(); it != _connections.end();) {
+        if (!it->second->isAlive()) {
+            it->second->onClose();
+            _poller.unregisterFd(it->first);
+            it = _connections.erase(it);
+        } else {
+            ++it;
         }
     }
 }
