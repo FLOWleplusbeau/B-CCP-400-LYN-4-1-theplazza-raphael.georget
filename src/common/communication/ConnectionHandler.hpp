@@ -18,7 +18,7 @@ class ConnectionHandler {
 public:
     ConnectionHandler() = default;
     virtual ~ConnectionHandler() = default;
-    
+
     int addConnection(std::unique_ptr<Connection> connection);
     void poll(int timeout = 0);
     void removeConnection(int fd);
