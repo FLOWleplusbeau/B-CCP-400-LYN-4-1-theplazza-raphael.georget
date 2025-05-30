@@ -14,11 +14,12 @@
 #include <functional>
 #include "../common/Pizza.hpp"
 #include "../common/MessageBuffer.hpp"
+#include "IngredientStock.hpp"
 
 
 class Cook {
     public:
-        Cook(size_t id, int cookMul, MessageBuffer &messageBuffer);
+        Cook(size_t id, int cookMul, MessageBuffer &messageBuffer, IngredientStock &stock);
         ~Cook();
 
         void start(std::function<std::optional<Pizza>()> getPizza);
@@ -27,9 +28,12 @@ class Cook {
         size_t getId() const;
 
     private:
+        void cookPizza(const Pizza& pizza);
+    
         size_t _id;
         int _cookMul;
         MessageBuffer &_messageBuffer;
+        IngredientStock &_stock;
         std::thread _thread;
         std::atomic<bool> _isBusy;
         std::atomic<bool> _isRunning;

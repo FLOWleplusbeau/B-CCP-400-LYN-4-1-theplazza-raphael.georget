@@ -6,13 +6,14 @@
 */
 
 #include "Cook.hpp"
+#include "IngredientStock.hpp"
 #include <cstdint>
 #include <functional>
 #include <optional>
 #include <vector>
 
-Cook::Cook(size_t id, int cookMul, MessageBuffer &messageBuffer)
-    : _id(id), _cookMul(cookMul), _messageBuffer(messageBuffer),
+Cook::Cook(size_t id, int cookMul, MessageBuffer &messageBuffer, IngredientStock &stock)
+    : _id(id), _cookMul(cookMul), _messageBuffer(messageBuffer), _stock(stock),
     _isBusy(false), _isRunning(true) {}
 
 Cook::~Cook() {}
@@ -25,21 +26,25 @@ void Cook::start(std::function<std::optional<Pizza>()> getPizza) {
                 continue;
             }
             Pizza pizza = pizza_opt.value();
-            _isBusy = true;
-            int bakingTimeSeconds = pizza.getBaseBakingTime() * _cookMul;
-            std::string message = "Cook " + std::to_string(_id)
-                + " is preparing " + pizza.toString()
-                + " for " + std::to_string(bakingTimeSeconds) + " seconds.";
-            std::vector<uint8_t> data(message.begin(), message.end());
-            _messageBuffer.write(data);
-            std::this_thread::sleep_for(std::chrono::seconds(bakingTimeSeconds));
-            message = "FINISHED Cook " + std::to_string(_id)
-                + " finished preparing " + pizza.toString() + ".";
-            std::vector<uint8_t> data2(message.begin(), message.end());
-            _messageBuffer.write(data2);
-            _isBusy = false;
+            cookPizza(pizza);
         }
     });
+}
+
+void Cook::cookPizza(const Pizza& pizza) {
+    _isBusy = true;
+    int bakingTimeSeconds = pizza.getBaseBakingTime() * _cookMul;
+    std::string message = "Cook " + std::to_string(_id)
+        + " is preparing " + pizza.toString()
+        + " for " + std::to_string(bakingTimeSeconds) + " seconds.";
+    std::vector<uint8_t> data(message.begin(), message.end());
+    _messageBuffer.write(data);
+    std::this_thread::sleep_for(std::chrono::seconds(bakingTimeSeconds));
+    message = "FINISHED Cook " + std::to_string(_id)
+        + " finished preparing " + pizza.toString() + ".";
+    std::vector<uint8_t> data2(message.begin(), message.end());
+    _messageBuffer.write(data2);
+    _isBusy = false;
 }
 
 void Cook::stop() {

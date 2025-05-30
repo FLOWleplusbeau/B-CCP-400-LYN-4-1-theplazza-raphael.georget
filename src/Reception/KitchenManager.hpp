@@ -13,10 +13,8 @@
 #include <sys/wait.h>
 #include <unistd.h>
 #include <stdexcept>
-#include <vector>
 #include <functional>
 #include <map>
-#include "../Kitchens/Kitchen.hpp"
 #include "KitchenConnection.hpp"
 #include "KitchenConnectionHandler.hpp"
 #include "../common/Logger.hpp"

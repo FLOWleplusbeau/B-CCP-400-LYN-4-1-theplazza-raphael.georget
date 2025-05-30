@@ -6,11 +6,12 @@
 */
 
 #include "CookPool.hpp"
+#include "IngredientStock.hpp"
 
-CookPool::CookPool(size_t nbCooks, int cookMul, MessageBuffer &messageBuffer)
+CookPool::CookPool(size_t nbCooks, int cookMul, MessageBuffer &messageBuffer, IngredientStock &stock)
     : _pizzaQueue(nbCooks * 2) {
     for (size_t i = 0; i < nbCooks; ++i) {
-        auto cook = std::make_unique<Cook>(i, cookMul, messageBuffer);
+        auto cook = std::make_unique<Cook>(i, cookMul, messageBuffer, stock);
         cook->start([this]() {
             return _pizzaQueue.pop();
         });

@@ -12,13 +12,14 @@
 #include <vector>
 #include <memory>
 #include "../common/MessageBuffer.hpp"
+#include "IngredientStock.hpp"
 #include "PizzaQueue.hpp"
 #include "Cook.hpp"
 
 // CookPool aka ThreadPool
 class CookPool {
     public:
-        CookPool(size_t nbCooks, int cookMul, MessageBuffer &messageBuffer);
+        CookPool(size_t nbCooks, int cookMul, MessageBuffer &messageBuffer, IngredientStock &stock);
         ~CookPool();
 
         bool submit(Pizza pizza);
