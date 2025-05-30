@@ -13,10 +13,14 @@ void KitchenManager::dispatchPizza(const Pizza &pizza)
 {
     int kitchenFd = -1;
 
-    kitchenFd = createKitchen();
-    std::string message = pizza.getOrderString();
-    std::vector<uint8_t> data(message.begin(), message.end());
-    _connectionHandler.sendBuffer(kitchenFd, data);
+    kitchenFd = findAvailableKitchen();
+    if (kitchenFd == -1) {
+        kitchenFd = createKitchen();
+        if (kitchenFd == -1) {
+            throw std::runtime_error("Failed to create a new kitchen");
+        }
+    }
+    _connectionHandler.sendPizza(kitchenFd, pizza);
     _logger.log("Pizza " + pizza.toString() + " dispatched to kitchen " + std::to_string(kitchenFd) + ".");
 }
 
@@ -74,13 +78,19 @@ int KitchenManager::createKitchen()
 
 int KitchenManager::findAvailableKitchen()
 {
+    int highestAvailability = 0;
+    int availableKitchenFd = -1;
+
     auto& connections = _connectionHandler.getConnections();
     for (const auto& pair : connections) {
         if (pair.second && pair.second->isAlive()) {
-            return pair.first;
+            if (pair.second->getAvailability() > highestAvailability) {
+                highestAvailability = pair.second->getAvailability();
+                availableKitchenFd = pair.first;
+            }
         }
     }
-    return -1;
+    return availableKitchenFd;
 }
 
 void KitchenManager::waitAll()

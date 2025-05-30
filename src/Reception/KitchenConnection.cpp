@@ -21,9 +21,13 @@ KitchenConnection::KitchenConnection(std::unique_ptr<ISocket> socket, int pid, i
 KitchenConnection::~KitchenConnection()
 {
     if (isAlive()) {
-        kill(_pid, SIGTERM);
-        wait();
+        waitpid(_pid, nullptr, 0);
     }
+}
+
+int KitchenConnection::getPid() const
+{
+    return _pid;
 }
 
 bool KitchenConnection::isAlive() const
@@ -45,6 +49,11 @@ void KitchenConnection::sendPizza(const Pizza &pizza)
     std::vector<uint8_t> data(message.begin(), message.end());
     _outgoingBuffer.write(data);
     _availability -= 1;
+}
+
+int KitchenConnection::getAvailability() const
+{
+    return _availability;
 }
 
 void KitchenConnection::onRead()
@@ -74,6 +83,13 @@ void KitchenConnection::onRead()
         if (firstWord == "FINISHED") {
             _availability += 1;
             _logger.log("Kitchen " + std::to_string(_pid) + ": " + message);
+        } else if (firstWord == "AVAILABILITY") {
+            try {
+                _availability = std::stoi(message.substr(message.find(' ') + 1));
+                _logger.log("Kitchen " + std::to_string(_pid) + " availability updated: " + std::to_string(_availability));
+            } catch (const std::invalid_argument &e) {
+                _logger.log("Kitchen " + std::to_string(_pid) + ": Invalid availability message: " + message);
+            }
         } else {
             _logger.log("Kitchen " + std::to_string(_pid) + ": " + message);
         }

@@ -20,12 +20,13 @@ public:
     ~KitchenConnection() override;
 
     // Process management
-    int getPid() const { return _pid; }
+    int getPid() const;
     bool isAlive() const;
     void wait() const;
     
     // Communication
     void sendPizza(const Pizza &pizza);
+    int getAvailability() const;
     
     // Connection interface
     void onRead() override;

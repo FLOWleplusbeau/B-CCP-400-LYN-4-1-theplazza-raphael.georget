@@ -33,6 +33,7 @@ void Kitchen::run() {
 
 std::string Kitchen::getStatus() {
     std::string status;
+    status += "AVAILABILITY " + std::to_string(_nbCooks * 2 - _cooks.getBusyCount() + _cooks.getQueueSize()) + "\n";
     status += "Cooks: " + std::to_string(_cooks.getBusyCount()) + "/" + std::to_string(_nbCooks) + "\n";
     status += "Queue: " + std::to_string(_cooks.getQueueSize()) + "/" + std::to_string(_nbCooks) + "\n";
     status += "Stock: \n" + _stock.getStock();
