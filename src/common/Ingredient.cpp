@@ -17,6 +17,7 @@ std::string toString(Ingredient ing) {
         case Ingredient::MUSHROOM: return "Mushroom";
         case Ingredient::EGGPLANT: return "Eggplant";
         case Ingredient::GOATCHEESE: return "Goat Cheese";
+        case Ingredient::CHIEFLOVE: return "Chief Love";
         default: return "Unknown";
     }
 }

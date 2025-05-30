@@ -14,9 +14,13 @@ IngredientStock::IngredientStock() {
 }
 
 void IngredientStock::restock() {
-    for (auto s: _stock) {
-        restockIngredient(s.first);
+    {
+        std::unique_lock<std::mutex> lock(_mutex);
+        for (auto s: _stock) {
+            restockIngredient(s.first);
+        }
     }
+    _cv.notify_all();
 }
 
 bool IngredientStock::takeIngredients(std::unordered_map<Ingredient, int> ingredients) {
@@ -42,12 +46,23 @@ std::string IngredientStock::getStock() {
     return stock;
 }
 
-void IngredientStock::restockIngredient(Ingredient ingredient) {
-    _stock[ingredient] += 1;
+void IngredientStock::waitForIngredients(const std::unordered_map<Ingredient, int>& ingredients) {
+    std::unique_lock<std::mutex> lock(_mutex);
+    _cv.wait(lock, [this, &ingredients]() {
+        return hasEnoughIngredients(ingredients);
+    });
 }
 
-bool IngredientStock::isIngredientAvailable(Ingredient ingredient, int quantity) {
-    return _stock[ingredient] >= quantity;
+bool IngredientStock::hasEnoughIngredients(const std::unordered_map<Ingredient, int>& ingredients) {
+    for (const auto& ingredient : ingredients) {
+        if (_stock.at(ingredient.first) < ingredient.second)
+            return false;
+    }
+    return true;
+}
+
+void IngredientStock::restockIngredient(Ingredient ingredient) {
+    _stock[ingredient] += 1;
 }
 
 void IngredientStock::removeIngredient(Ingredient ingredient, int quantity) {

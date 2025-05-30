@@ -10,7 +10,8 @@
 
 #include <cstdint>
 #include <string>
-#include <vector>
+#include <unordered_map>
+#include "Ingredient.hpp"
 
 enum PizzaType
 {
@@ -43,7 +44,7 @@ class Pizza {
         PizzaType getType() const;
         PizzaSize getSize() const;
         int getBaseBakingTime() const;
-        std::vector<std::string> getIngredients() const;
+        std::unordered_map<Ingredient, int> getIngredients() const;
         std::string getTypeName() const;
         std::string getSizeName() const;
         std::string getOrderString() const;

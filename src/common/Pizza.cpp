@@ -33,12 +33,12 @@ int Pizza::getBaseBakingTime() const {
     return 0;
 }
 
-std::vector<std::string> Pizza::getIngredients() const {
+std::unordered_map<Ingredient, int> Pizza::getIngredients() const {
     switch (getType()) {
-        case Margarita: return {"dough", "tomato", "gruyere"};
-        case Regina: return {"dough", "tomato", "gruyere", "ham", "mushrooms"};
-        case Americana: return {"dough", "tomato", "gruyere", "steak"};
-        case Fantasia: return {"dough", "tomato", "eggplant", "goat cheese", "chief love"};
+        case Margarita: return {{DOUGH, 1}, {TOMATO, 1}, {GRUYERE, 1}};
+        case Regina: return {{DOUGH, 1}, {TOMATO, 1}, {GRUYERE, 1}, {HAM, 1}, {MUSHROOM, 1}};
+        case Americana: return {{DOUGH, 1}, {TOMATO, 1}, {GRUYERE, 1}, {STEAK, 1}};
+        case Fantasia: return {{DOUGH, 1}, {TOMATO, 1}, {EGGPLANT, 1}, {GOATCHEESE, 1}, {CHIEFLOVE, 1}};
     }
     return {};
 }

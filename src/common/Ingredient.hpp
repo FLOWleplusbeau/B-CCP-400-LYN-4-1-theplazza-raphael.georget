@@ -19,6 +19,7 @@ enum Ingredient {
     MUSHROOM,
     EGGPLANT,
     GOATCHEESE,
+    CHIEFLOVE,
 };
 
 std::string toString(Ingredient ing);

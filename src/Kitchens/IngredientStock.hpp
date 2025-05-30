@@ -9,6 +9,7 @@
     #define INGREDIENTSTOCK_HPP_
 
 #include <mutex>
+#include <condition_variable>
 #include <unordered_map>
 #include <string>
 #include "../common/Ingredient.hpp"
@@ -21,13 +22,14 @@ class IngredientStock {
         void restock();
         bool takeIngredients(std::unordered_map<Ingredient, int> ingredients);
         std::string getStock();
-
+        bool hasEnoughIngredients(const std::unordered_map<Ingredient, int>& ingredients);
+        void waitForIngredients(const std::unordered_map<Ingredient, int>& ingredients);
     private:
         void restockIngredient(Ingredient ingredient);
-        bool isIngredientAvailable(Ingredient ingredient, int quantity);
         void removeIngredient(Ingredient ingredient, int quantity);
         
         std::mutex _mutex;
+        std::condition_variable _cv;
         std::unordered_map<Ingredient, int> _stock;
 };
 
