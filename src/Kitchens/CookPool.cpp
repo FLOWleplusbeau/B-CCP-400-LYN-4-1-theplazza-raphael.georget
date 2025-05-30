@@ -8,7 +8,7 @@
 #include "CookPool.hpp"
 
 CookPool::CookPool(size_t nbCooks, int cookMul, MessageBuffer &messageBuffer)
-    : _pizzaQueue(nbCooks) {
+    : _pizzaQueue(nbCooks * 2) {
     for (size_t i = 0; i < nbCooks; ++i) {
         auto cook = std::make_unique<Cook>(i, cookMul, messageBuffer);
         cook->start([this]() {
