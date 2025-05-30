@@ -44,6 +44,8 @@ add_executable(plazza_gui
         ${SRC_DIR}/Reception/Shell/Shell.cpp
         ${SRC_DIR}/Reception/AReception.cpp
         ${SRC_DIR}/Reception/KitchenConnection.cpp
+        ${SRC_DIR}/Reception/KitchenManager.cpp
+        ${SRC_DIR}/Reception/KitchenConnectionHandler.cpp
         ${SRC_DIR}/Kitchens/Kitchen.cpp
         ${SRC_DIR}/Kitchens/IngredientStock.cpp
         ${SRC_DIR}/Kitchens/CookPool.cpp
