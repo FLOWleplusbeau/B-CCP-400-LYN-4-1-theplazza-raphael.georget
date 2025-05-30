@@ -9,7 +9,6 @@
 #include "IngredientStock.hpp"
 #include <cstdint>
 #include <functional>
-#include <iostream>
 #include <optional>
 #include <vector>
 
@@ -27,29 +26,33 @@ void Cook::start(std::function<std::optional<Pizza>()> getPizza) {
                 continue;
             }
             Pizza pizza = pizza_opt.value();
+            sendMessage("Cook " + std::to_string(_id) + " is preparing " + pizza.toString() + ".");
             _isBusy = true;
             auto ingredients = pizza.getIngredients();
+            sendMessage("Cook " + std::to_string(_id) + " is waiting for ingredients.");
             _stock.waitForIngredients(ingredients);
             _stock.takeIngredients(ingredients);
+
             cookPizza(pizza);
+            sendMessage("FINISHED Cook " + std::to_string(_id)
+            + " finished preparing " + pizza.toString() + ".");
             _isBusy = false;
         }
     });
 }
 
 void Cook::cookPizza(const Pizza& pizza) {
-    int bakingTimeSeconds = pizza.getBaseBakingTime() * _cookMul;
-    std::string message = "Cook " + std::to_string(_id)
-        + " is preparing " + pizza.toString()
-        + " for " + std::to_string(bakingTimeSeconds) + " seconds.";
-    std::vector<uint8_t> data(message.begin(), message.end());
-
-    _messageBuffer.write(data);
+    int bakingTimeSeconds = pizza.getBaseBakingTime() * _cookMul;   
+    
+    sendMessage("Cook " + std::to_string(_id) + " is cooking " + pizza.toString()
+    + " for " + std::to_string(bakingTimeSeconds) + " seconds.");
     std::this_thread::sleep_for(std::chrono::seconds(bakingTimeSeconds));
-    message = "FINISHED Cook " + std::to_string(_id)
-        + " finished preparing " + pizza.toString() + ".";
-    std::vector<uint8_t> data2(message.begin(), message.end());
-    _messageBuffer.write(data2);
+
+}
+
+void Cook::sendMessage(const std::string& message) {
+    std::vector<uint8_t> data(message.begin(), message.end());
+    _messageBuffer.write(data);
 }
 
 void Cook::stop() {

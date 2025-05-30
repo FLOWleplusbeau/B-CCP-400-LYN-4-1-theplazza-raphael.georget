@@ -29,7 +29,8 @@ class Cook {
 
     private:
         void cookPizza(const Pizza& pizza);
-    
+        void sendMessage(const std::string& message);
+
         size_t _id;
         int _cookMul;
         MessageBuffer &_messageBuffer;
