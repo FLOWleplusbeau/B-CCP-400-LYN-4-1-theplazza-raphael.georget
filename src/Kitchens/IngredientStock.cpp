@@ -8,7 +8,7 @@
 #include "IngredientStock.hpp"
 
 IngredientStock::IngredientStock() {
-    for (int i = DOUGH; i <= GOATCHEESE; ++i) {
+    for (int i = DOUGH; i <= CHIEFLOVE; ++i) {
         _stock[static_cast<Ingredient>(i)] = 5;
     }
 }
