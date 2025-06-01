@@ -40,7 +40,9 @@ typedef struct pizza_s {
 class Pizza {
     public:
         Pizza(PizzaType t, PizzaSize s);
-        uint8_t pack(PizzaType type, PizzaSize size) const;
+        ~Pizza();
+        static Pizza unpack(uint8_t data);
+        uint8_t pack() const;
         PizzaType getType() const;
         PizzaSize getSize() const;
         int getBaseBakingTime() const;
@@ -50,7 +52,8 @@ class Pizza {
         std::string getOrderString() const;
         std::string toString() const;
     private:
-        uint8_t data;
+        PizzaType _type;
+        PizzaSize _size;
 };
 
 #endif //PLAZZA_HPP

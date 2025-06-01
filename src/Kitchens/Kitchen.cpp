@@ -6,6 +6,7 @@
 */
 
 #include "Kitchen.hpp"
+#include <cstdint>
 #include <sstream>
 #include <string>
 
@@ -92,21 +93,17 @@ void Kitchen::handleCommand(std::vector<uint8_t> &buffer) {
             std::string status = getStatus();
             _socket.send(std::vector<uint8_t>(status.begin(), status.end()));
         } else if (firstWord == "ORDER") {
-            std::string typeStr, sizeStr;
-            int type, size;
-            iss >> typeStr >> sizeStr;
-            if (typeStr.empty() || sizeStr.empty()) {
+            std::string dataStr;
+            uint8_t data;
+            iss >> dataStr;
+            if (dataStr.empty()) {
                 continue;
             }
-            type = std::stoi(typeStr);
-            size = std::stoi(sizeStr);
-            Pizza pizza = Pizza(static_cast<PizzaType>(type), static_cast<PizzaSize>(size));
+            data = std::stoi(dataStr);
+            Pizza pizza = Pizza::unpack(data);
             if (!_cooks.submit(pizza)) {
-                // Handle queue full
                 continue;
             }
-        } else {
-            // Handle unknown command
         }
     }
 }

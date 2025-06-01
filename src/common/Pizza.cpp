@@ -7,20 +7,25 @@
 
 #include "Pizza.hpp"
 
-Pizza::Pizza(PizzaType t, PizzaSize s) {
-    data = pack(t, s);
+Pizza::Pizza(PizzaType t, PizzaSize s): _type(t), _size(s) {}
+Pizza::~Pizza() {}
+
+uint8_t Pizza::pack() const {
+    return (static_cast<uint8_t>(_type) << 4) | static_cast<uint8_t>(_size);
 }
 
-uint8_t Pizza::pack(PizzaType type, PizzaSize size) const {
-    return (static_cast<uint8_t>(type) << 4) | static_cast<uint8_t>(size);
+Pizza Pizza::unpack(uint8_t data) {
+    PizzaType type = static_cast<PizzaType>(data >> 4);
+    PizzaSize size = static_cast<PizzaSize>(data & 0x0F);
+    return Pizza(type, size);
 }
 
 PizzaType Pizza::getType() const {
-    return static_cast<PizzaType>(data >> 4);
+    return _type;
 }
 
 PizzaSize Pizza::getSize() const {
-    return static_cast<PizzaSize>(data & 0x0F);
+    return _size;
 }
 
 int Pizza::getBaseBakingTime() const {
@@ -66,8 +71,8 @@ std::string Pizza::getSizeName() const {
 
 std::string Pizza::getOrderString() const {
     return "ORDER "
-        + std::to_string(static_cast<int>(getType()))
-        + " " + std::to_string(static_cast<int>(getSize()))
+        + std::to_string(static_cast<int>(pack()))
+        // + " " + std::to_string(static_cast<int>(getSize()))
         + "\n";
 }
 
