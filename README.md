@@ -1,175 +1,70 @@
-# The Plazza 🍕
+<div align="center">
 
-The Plazza is a distributed pizza restaurant simulation system implementing a multi-process, multi-threaded architecture for pizza ordering and kitchen management.
+# The Plazza
+### Epitech - Concurrent C++ Programming | Year 2
 
-## Project Overview
+![Language](https://img.shields.io/badge/language-C%2B%2B-blue?style=for-the-badge)
+![Year](https://img.shields.io/badge/year-2025-lightgrey?style=for-the-badge)
+![Grade](https://img.shields.io/badge/grade-4%2F4_tests-brightgreen?style=for-the-badge)
 
-This project simulates a pizza restaurant chain where:
-- A **Reception** handles incoming orders from customers
-- Multiple **Kitchens** (separate processes) cook pizzas in parallel
-- Each kitchen has multiple **Cooks** (threads) working simultaneously
-- **Ingredients** are managed with automatic restocking
-- Real-time **Communication** between processes via Unix sockets
+</div>
 
-## Architecture
+Pizza restaurant simulation combining multi-process and multi-threaded concurrency. A reception process takes orders from a shell, dispatches them to kitchen processes over Unix sockets, and each kitchen runs a pool of cook threads that prepare pizzas in parallel. Ingredient stock is shared among cooks and restocks on a timer.
 
-### Core Components
+## How it works
 
 ```
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│    Reception    │    │    Kitchen 1    │    │    Kitchen 2    │
-│   (Main Proc)   │◄──►│   (Process)     │    │   (Process)     │
-│                 │    │                 │    │                 │
-│  ┌───────────┐  │    │  ┌───────────┐  │    │  ┌───────────┐  │
-│  │  Shell    │  │    │  │  Cook 1   │  │    │  │  Cook 1   │  │
-│  │Interface  │  │    │  │ (Thread)  │  │    │  │ (Thread)  │  │
-│  └───────────┘  │    │  ├───────────┤  │    │  ├───────────┤  │
-│                 │    │  │  Cook 2   │  │    │  │  Cook 2   │  │
-│  ┌───────────┐  │    │  │ (Thread)  │  │    │  │ (Thread)  │  │
-│  │ Kitchen   │  │    │  └───────────┘  │    │  └───────────┘  │
-│  │ Manager   │  │    │                 │    │                 │
-│  └───────────┘  │    │  ┌───────────┐  │    │  ┌───────────┐  │
-└─────────────────┘    │  │Ingredient │  │    │  │Ingredient │  │
-                       │  │  Stock    │  │    │  │  Stock    │  │
-                       │  └───────────┘  │    │  └───────────┘  │
-                       └─────────────────┘    └─────────────────┘
+src/
+  main.cpp
+  Reception/
+    AReception.cpp/hpp          base order dispatch logic
+    KitchenManager.cpp/hpp      spawn/close kitchens, route orders
+    KitchenConnection.cpp/hpp   Unix socket connection to one kitchen
+    KitchenConnectionHandler    poll-based read from kitchen socket
+    Shell/                      interactive order input
+  Kitchens/
+    Kitchen.cpp/hpp             kitchen process main loop
+    CookPool.cpp/hpp            thread pool of Cook workers
+    Cook.cpp/hpp                individual cook thread
+    IngredientStock.cpp/hpp     shared ingredient store with mutex
+    PizzaQueue.cpp/hpp          thread-safe pizza order queue
+  common/
+    Pizza.cpp/hpp               pizza type/size definitions
+    communication/
+      UnixSocket.cpp/hpp        Unix domain socket wrapper
+      Poller.cpp/hpp            poll() abstraction
+      ConnectionHandler.cpp/hpp read/write with message framing
+    MessageBuffer.hpp           lock-free outgoing message buffer
+    Logger.cpp/hpp              thread-safe logging
 ```
 
-### Process Architecture
+Reception and each kitchen run in separate processes. When a kitchen is needed, `KitchenManager` forks a child and passes a connected Unix socket fd. Orders arrive at reception, are encoded into binary messages, and sent to the appropriate kitchen over the socket. Kitchens send back status updates and completion messages the same way.
 
-#### Reception (Main Process)
-- **Location**: `src/Reception/`
-- **Purpose**: Order management and kitchen coordination
-- **Components**:
-  - `Shell`: Command-line interface for order input
-  - `KitchenManager`: Manages kitchen processes and load balancing
-  - `KitchenConnection`: Handles communication with individual kitchens
+Inside each kitchen, `CookPool` holds N cook threads. Each `Cook` blocks waiting for a pizza from `PizzaQueue`, locks `IngredientStock` to consume ingredients, sleeps for the cooking duration (proportional to pizza size * `cookMul`), then sends a completion message through `MessageBuffer`. `IngredientStock` auto-restocks every `restockMs` milliseconds.
 
-#### Kitchen (Child Processes)
-- **Location**: `src/Kitchens/`
-- **Purpose**: Pizza preparation and cooking
-- **Components**:
-  - `Kitchen`: Main kitchen process controller
-  - `CookPool`: Thread pool managing cook workers
-  - `Cook`: Individual cooking threads
-  - `IngredientStock`: Thread-safe ingredient management
-  - `PizzaQueue`: Thread-safe pizza order queue
+## Build & Run
 
-### Threading Model
-
-#### Reception Threading
-- **Main Thread**: User interface and order processing
-- **Communication Thread**: Asynchronous kitchen communication
-- **Connection Threads**: Per-kitchen communication handlers
-
-#### Kitchen Threading
-- **Main Thread**: Process coordination and communication
-- **Cook Threads**: Individual pizza preparation (configurable count)
-- **Stock Thread**: Automatic ingredient restocking
-
-### Communication System
-
-The system uses **Unix Domain Sockets** for inter-process communication:
-
-```
-Reception Process                Kitchen Process
-┌─────────────┐                 ┌─────────────┐
-│ Kitchen     │    Unix Socket  │   Kitchen   │
-│ Connection  │<───────────────>│   Process   │
-│ Handler     │                 │             │
-└─────────────┘                 └─────────────┘
-```
-
-**Message Types**:
-- `ORDER <pizza_data>`: Send pizza order to kitchen
-- `STATUS`: Request kitchen status
-- `AVAILABILITY <count>`: Kitchen reports available cook slots
-
-### Data Models
-
-#### Pizza System
-```cpp
-enum PizzaType { Regina, Margarita, Americana, Fantasia };
-enum PizzaSize { S, M, L, XL, XXL };
-```
-
-#### Ingredients
-```cpp
-enum Ingredient {
-    DOUGH, TOMATO, GRUYERE, HAM, STEAK,
-    MUSHROOM, EGGPLANT, GOATCHEESE, CHIEFLOVE
-};
-```
-
-### Running the Application
 ```bash
-./plazza <cookingTimeMultiplier> <numberOfCooks> <restockTimeMs>
+make
+./plazza <cookMul> <nbCooks> <restockMs>
 ```
 
-**Parameters**:
-- `cookingTimeMultiplier`: Cooking speed multiplier
-- `numberOfCooks`: Cooks per kitchen
-- `restockTimeMs`: Ingredient restock interval
-
-### Order Format
+Then type orders in the shell:
 ```
-<pizza_type> <pizza_size> x<quantity>; ...
+regina XXL x2;margarita L x1
+status
 ```
 
-**Example**:
-```
-regina M x2; margarita L x1; americana S x3
-```
+## A few things worth noting
 
-### Available Commands
-- Pizza orders (as above)
-- `status`: Display kitchen status
-- `quit`/`exit`: Shutdown system
+Inter-process communication uses Unix domain sockets with a `Poller` wrapper around `poll()` — the same abstraction is used on both the reception and kitchen sides, keeping the read loop uniform. `MessageBuffer` queues outgoing messages so cooks can enqueue completions without blocking on the socket write.
 
-## Key Features
+`Kitchen` tracks `_lastActive` to detect idle timeout: if no order arrives for a while, it shuts itself down and notifies reception. `KitchenManager` removes the dead connection and opens a new kitchen on the next order if needed.
 
-### Load Balancing
-- Automatic kitchen spawning based on demand
-- Order distribution to least busy kitchens
-- Kitchen shutdown when idle
+`IngredientStock` uses a mutex per ingredient type rather than a single global lock, which lets cooks contend only when they need the same ingredient simultaneously.
 
-### Thread Safety
-- Thread-safe ingredient stock management
-- Atomic operations for cook availability
-- Mutex-protected pizza queues
+---
 
-### Resource Management
-- Automatic ingredient restocking
-- Kitchen process lifecycle management
-- Graceful shutdown handling
-
-### Monitoring & Logging
-- Real-time kitchen status updates
-- Comprehensive logging system
-- Pizza preparation tracking
-
-### Unit Tests
-```bash
-./unit_tests
-```
-
-### Test Coverage
-The project includes comprehensive test coverage for:
-- Pizza data model serialization
-- Reception order parsing
-- Kitchen communication
-- Thread safety mechanisms
-
-## Design Patterns
-
-### Architectural Patterns
-- **Process Pool**: Dynamic kitchen process management
-- **Thread Pool**: Cook worker threads
-- **Producer-Consumer**: Order queue management
-- **Observer**: Kitchen status monitoring
-
-### Object-Oriented Design
-- **Abstract Factory**: Pizza creation
-- **Strategy**: Different cooking strategies
-- **Command**: Order processing
-- **Singleton**: Logger instance
+Built as part of my Epitech curriculum (Promo 2028, Lyon).
+Group project with Raphael Georget.
+Check the rest of my projects at [github.com/FLOWleplusbeau](https://github.com/FLOWleplusbeau).
